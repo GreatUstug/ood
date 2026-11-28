@@ -82,30 +82,38 @@ private:
 		while (changed)
 		{
 			changed = false;
-			std::vector<shapes::GroupFigure*> groups;
-			CollectAllGroups(groups);
 
-			for (auto* g : groups)
+			// ✅ Собираем ID групп, а не указатели (безопасно)
+			std::vector<std::string> groupIds;
+			CollectAllGroupIds(groupIds);
+
+			for (const auto& gid : groupIds)
 			{
-				if (!m_picture.HasShapeDeep(g->GetId())) continue;
+				// ✅ Проверяем, что группа ещё существует (могла быть извлечена)
+				if (!m_picture.HasShapeDeep(gid)) continue;
+
+				shapes::GroupFigure* g = m_picture.FindGroupDeep(gid);
+				if (!g) continue;
+
 				if (g->GetChildren().size() >= 2) continue;
 
-				auto parent = m_picture.FindParent(g->GetId());
+				// ... остальная логика (та же)
+				auto parent = m_picture.FindParent(gid);
 				std::size_t index = 0;
 				if (parent)
 				{
 					for (const auto& c : parent->GetChildren())
 					{
-						if (c->GetId() == g->GetId()) break;
+						if (c->GetId() == gid) break;
 						++index;
 					}
 				}
 				else
 				{
-					index = m_picture.IndexOf(g->GetId());
+					index = m_picture.IndexOf(gid);
 				}
 
-				auto groupFig = m_picture.ExtractFigureDeep(g->GetId());
+				auto groupFig = m_picture.ExtractFigureDeep(gid);
 				if (!groupFig) continue;
 
 				auto children = groupFig->GetChildIds();
@@ -120,29 +128,30 @@ private:
 					}
 				}
 				changed = true;
+				break; // ✅ ВАЖНО: перезапускаем цикл, т.к. структура изменилась
 			}
 		}
 	}
 
-	void CollectAllGroups(std::vector<shapes::GroupFigure*>& out)
+	void CollectAllGroupIds(std::vector<std::string>& out)
 	{
 		for (const auto& id : m_picture.GetOrder())
 		{
 			if (m_picture.HasShape(id))
 			{
 				if (auto* g = m_picture.GetShape(id).AsGroup())
-					CollectGroupsRecursive(g, out);
+					CollectGroupIdsRecursive(g, out);
 			}
 		}
 	}
 
-	void CollectGroupsRecursive(shapes::GroupFigure* g, std::vector<shapes::GroupFigure*>& out)
+	void CollectGroupIdsRecursive(shapes::GroupFigure* g, std::vector<std::string>& out)
 	{
-		out.push_back(g);
+		out.push_back(g->GetId());
 		for (const auto& child : g->GetChildren())
 		{
 			if (auto* sub = child->AsGroup())
-				CollectGroupsRecursive(sub, out);
+				CollectGroupIdsRecursive(sub, out);
 		}
 	}
 };
