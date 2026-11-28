@@ -105,6 +105,7 @@ private:
 			return;
 		}
 		const std::string deepHit = m_document.GetPicture().HitTestDeep(pos.x, pos.y);
+
 		if (!deepHit.empty())
 		{
 			if (!m_state.IsShapeVisible(m_document.GetPicture(), deepHit, m_state.currentTime))
@@ -112,9 +113,31 @@ private:
 				m_state.ClearSelection();
 				return;
 			}
-			if (!m_document.GetPicture().HasShape(deepHit))
+
+			bool isNested = !m_document.GetPicture().HasShape(deepHit);
+			std::string topId = isNested ? m_document.GetPicture().GetTopLevelAncestor(deepHit) : deepHit;
+
+			bool hasOutsideSelection = false;
+			bool hasInsideSelection = false;
+			for (const auto& selId : m_state.GetSelectedIds())
 			{
-				std::string topId = m_document.GetPicture().GetTopLevelAncestor(deepHit);
+				bool selIsNested = !m_document.GetPicture().HasShape(selId);
+				std::string selTop = selIsNested ? m_document.GetPicture().GetTopLevelAncestor(selId) : selId;
+
+				if (selTop != topId)
+				{
+					if (selIsNested || isNested)
+						hasOutsideSelection = true;
+				}
+			}
+
+			if (hasOutsideSelection)
+			{
+				m_state.ClearSelection();
+			}
+
+			if (isNested)
+			{
 				if (m_state.IsSelected(topId))
 				{
 					m_state.SetSelectedIds({deepHit});
@@ -128,7 +151,7 @@ private:
 					m_state.mode = EditorState::Mode::Dragging;
 					return;
 				}
-				m_state.SetSelectedIds({ topId });
+				m_state.SetSelectedIds({topId});
 				m_state.dragAnchorX = pos.x;
 				m_state.dragAnchorY = pos.y;
 				m_state.dragStartBounds.clear();
@@ -139,6 +162,7 @@ private:
 				return;
 			}
 		}
+
 		if (m_transform.TryStartResize(pos))
 			return;
 		m_transform.HandleShapeClick(pos);
