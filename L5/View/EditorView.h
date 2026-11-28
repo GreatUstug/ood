@@ -55,7 +55,7 @@ public:
 			}
 		}
 		DrawPreview();
-		auto primary = m_state.GetPrimarySelectedId();
+		const auto primary = m_state.GetSelectedIds().size() == 1 ? m_state.GetPrimarySelectedId() : "";
 		for (const auto& id : m_state.GetSelectedIds())
 		{
 			const shapes::Figure* fig = m_picture.GetShapeDeep(id);
