@@ -3,17 +3,19 @@
 ## 1. Назначение проекта
 
 Векторный графический редактор на C++20 / SFML с временной шкалой, иерархией групп,
-выделением, перемещением/ресайзом (включая вложенные фигуры), палитрой заливки/обводки,
-полноценным Undo/Redo, мультидокументностью и зумом Canvas (через `sf::View`).
+выделением, перемещением/ресайзом (включая **вложенные фигуры внутри групп**),
+палитрой заливки/обводки, **полноценным Undo/Redo**, мультидокументностью
+и **зумом Canvas** (через `sf::View`, не входит в документ).
 
-Архитектурный стиль: MVC + Command + Observer + Visitor с абстракцией графики `gfx::ICanvas`.
+Архитектурный стиль: **MVC + Command + Observer + Visitor** с абстракцией графики
+`gfx::ICanvas`.
 
 ## 2. Слои и ключевой код
 
 | Слой             | Где                                                                                                                                                                                                                                         | Что внутри                                                                                                                   |
 |------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
-| Composition Root | `Controller/EditorWindowController.h`, `Controller/EditorController.h`, `Model/DocumentRegistry.h`, `WindowAction.h`                                                                                                                        | Создание View/Controller/State, `sf::View m_camera` (зум), рендер-цикл, мультидокументность                                  |
-| Controllers      | `Controller/InputRouter.h`, `Controller/ShortcutController.h`, `Controller/ShapeCreateController.h`, `Controller/ShapeTransformController.h`, `Controller/DocumentController.h`                                                             | Маршрутизация событий, логика PowerPoint (HitTestDeep), создание/трансформация, IO                                           |
+| Composition Root | `Controller/EditorWindowController.h`, `Controller/EditorController.h`, `Model/DocumentRegistry.h`, `WindowAction.h`                                                                                                                        | Создание View/Controller/State, `sf::View m_camera` (зум, viewport), рендер-цикл, мультидокументность                        |
+| Controllers      | `Controller/InputRouter.h`, `Controller/ShortcutController.h`, `Controller/ShapeCreateController.h`, `Controller/ShapeTransformController.h`, `Controller/DocumentController.h`                                                             | Маршрутизация событий, логика PowerPoint (`HitTestDeep`), создание/трансформация, IO                                         |
 | Model            | `Model/Document.h`, `Model/Picture.h`, `Model/Figure.h`, `Model/GroupFigure.h`, `Model/PrimitiveFigure.h`, `Model/EditorState.h`, `Model/Bounds.h`, `Model/Handle.h`, `Model/ResizePolicy.h`, `Model/MakeShapeUtils.h`, `Model/ShapeInfo.h` | Документ, фигуры, иерархия групп, выделение, preview, bounds                                                                 |
 | Commands         | `Commands/ICommand.h`, `Commands/CommandHistory.h`, `Commands/*.h`                                                                                                                                                                          | Add, Delete, **DeleteNested (Memento + Simplify)**, MoveShapes, Resize, Color, SetTime, SetDuration, Reorder, Group, Ungroup |
 | Views            | `View/EditorView.h`, `View/ShapeListView.h`, `View/TimelineView.h`, `View/Toolbar.h`, `View/DrawVisitor.h`, `View/DrawSelectionFrame.h`, `View/gfx/ICanvas.h`, `View/gfx/SFMLCanvas.h`                                                      | Рендер сцены, панелей, таймлайна, Visitor (с preview), абстракция canvas                                                     |
