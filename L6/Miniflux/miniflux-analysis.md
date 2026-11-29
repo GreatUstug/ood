@@ -26,7 +26,7 @@
 
 **Элементы:**
 - **Miniflux Application (Go)** — единый статически скомпилированный бинарник. Включает в себя:
-    - **HTTP Server / Web UI** (Vanilla JS, HTML/CSS).
+    - **HTTP Server / Web UI** (JS, HTML/CSS).
     - **REST API / Google Reader API / Fever API** (для клиентов).
     - **Feed Processing Pipeline** (fetcher, parser, sanitizer).
     - **Storage Layer** (direct SQL, без ORM).
@@ -44,3 +44,7 @@
 | № | Утверждение                                                                    | Подтверждение                                                                                           |
 |---|--------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
 | 1 | **PostgreSQL - единственное хранилище**; внешних очередей.                     | `contrib/docker-compose/basic.yml` (всего два сервиса: `miniflux` и `db`).                              |
+| 2 | **Разделение логики** - 
+| 3 |
+| 4 |
+| 5 |
