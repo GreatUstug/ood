@@ -1,23 +1,20 @@
 package invitation
 
 import (
+	"L7/domain"
 	"time"
 )
 
-type InvitationID string
-type EventID string
-type UserID string
-
 type Invitation struct {
-	id        InvitationID
-	eventID   EventID
+	id        domain.InvitationID
+	eventID   domain.EventID
 	email     string
-	status    InvitationStatus
+	status    domain.InvitationStatus
 	createdAt time.Time
 }
 
 // NewInvitation / Время создается в конструкторе, так как не реализуется внешний клиент
-func NewInvitation(id InvitationID, eventID EventID, email string) *Invitation {
+func NewInvitation(id domain.InvitationID, eventID domain.EventID, email string) *Invitation {
 	return &Invitation{
 		id:        id,
 		eventID:   eventID,
@@ -27,11 +24,11 @@ func NewInvitation(id InvitationID, eventID EventID, email string) *Invitation {
 	}
 }
 
-func (i *Invitation) ID() InvitationID {
+func (i *Invitation) ID() domain.InvitationID {
 	return i.id
 }
 
-func (i *Invitation) EventID() EventID {
+func (i *Invitation) EventID() domain.EventID {
 	return i.eventID
 }
 
