@@ -51,7 +51,7 @@ func (p *GuestAccessPolicy) checkAccess(ref EventRef, inv invitation.Invitation,
 	}
 
 	if inv.Email() != currEmail {
-		return Decision{Allow: false}
+		return Decision{Allow: false, Reason: "inv belongs to another user"}
 	}
 	return Decision{Allow: true}
 }
