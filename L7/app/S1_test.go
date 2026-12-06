@@ -100,7 +100,7 @@ func TestInviteGuestService(t *testing.T) {
 			name:          "Ошибка: приглашение самого себя",
 			userID:        organizerID,
 			userEmail:     organizerEmail,
-			targetEmail:   organizerEmail, // совпадает с userEmail
+			targetEmail:   organizerEmail,
 			eventRef:      activeEvent,
 			expectedError: ErrCannotInviteSelf,
 		},
@@ -108,17 +108,14 @@ func TestInviteGuestService(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Собираем сервис с моками
 			repo := &mockInvitationRepo{}
 			identity := &mockIdentity{userID: tt.userID, email: tt.userEmail}
 			eventQuery := &mockEventQuery{ref: tt.eventRef}
 
 			service := NewInviteGuestService(eventQuery, identity, repo)
 
-			// Выполняем сценарий
 			inv, err := service.Execute(ctx, "event-1", tt.targetEmail)
 
-			// Проверяем результаты
 			if tt.expectedError != nil {
 				require.Error(t, err)
 				assert.ErrorIs(t, err, tt.expectedError)
@@ -127,7 +124,7 @@ func TestInviteGuestService(t *testing.T) {
 				require.NoError(t, err)
 				assert.NotNil(t, inv)
 				assert.Equal(t, tt.targetEmail, inv.Email())
-				assert.Len(t, repo.saved, 1) // Проверяем, что реально сохранили
+				assert.Len(t, repo.saved, 1)
 			}
 		})
 	}
