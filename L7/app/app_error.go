@@ -1,0 +1,10 @@
+package app
+
+import "errors"
+
+var (
+	ErrForbidden        = errors.New("forbidden: only organizer can perform this action")
+	ErrEventCancelled   = errors.New("event is cancelled")
+	ErrCannotInviteSelf = errors.New("cannot invite yourself")
+	ErrNotFound         = errors.New("invitation not found")
+)
