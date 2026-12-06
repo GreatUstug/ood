@@ -1,6 +1,8 @@
 package access
 
+import "L7/domain"
+
 const (
-	StatusActive EventStatus = iota
+	StatusActive domain.EventStatus = iota
 	StatusCancelled
 )

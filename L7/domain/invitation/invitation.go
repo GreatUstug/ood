@@ -8,16 +8,18 @@ import (
 type Invitation struct {
 	id        domain.InvitationID
 	eventID   domain.EventID
+	userID    domain.UserID
 	email     string
 	status    domain.InvitationStatus
 	createdAt time.Time
 }
 
 // NewInvitation / Время создается в конструкторе, так как не реализуется внешний клиент
-func NewInvitation(id domain.InvitationID, eventID domain.EventID, email string) *Invitation {
+func NewInvitation(id domain.InvitationID, eventID domain.EventID, userId domain.UserID, email string) *Invitation {
 	return &Invitation{
 		id:        id,
 		eventID:   eventID,
+		userID:    userId,
 		email:     email,
 		status:    StatusPending,
 		createdAt: time.Now(),
@@ -36,7 +38,7 @@ func (i *Invitation) Email() string {
 	return i.email
 }
 
-func (i *Invitation) Status() InvitationStatus {
+func (i *Invitation) Status() domain.InvitationStatus {
 	return i.status
 }
 
