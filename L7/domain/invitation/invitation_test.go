@@ -16,19 +16,19 @@ func TestInvitation_Accept_Success(t *testing.T) {
 func TestInvitation_Accept_Throws(t *testing.T) {
 	tests := []struct {
 		name          string
-		setup         func(inv Invitation)
+		setup         func(inv *Invitation)
 		expectedError error
 	}{
 		{
 			name: "Ошибка при попытке Accept уже принятого приглашения",
-			setup: func(inv Invitation) {
+			setup: func(inv *Invitation) {
 				_ = inv.Accept()
 			},
 			expectedError: ErrAlreadyAccepted,
 		},
 		{
 			name: "Ошибка при попытке Accept уже отозванного приглашения",
-			setup: func(inv Invitation) {
+			setup: func(inv *Invitation) {
 				_ = inv.Revoke()
 			},
 			expectedError: ErrAlreadyRevoked,
@@ -38,7 +38,7 @@ func TestInvitation_Accept_Throws(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			inv := NewInvitation("inv-1", "event-1", "test@example.com")
-			tt.setup(inv)
+			tt.setup(&inv)
 			err := inv.Accept()
 			assert.ErrorIs(t, err, tt.expectedError)
 		})
