@@ -3,6 +3,7 @@ package app
 import (
 	"L7/domain"
 	"L7/domain/access"
+	"L7/domain/discussion"
 	"L7/domain/invitation"
 )
 
@@ -66,4 +67,20 @@ type mockEventQuery struct {
 
 func (m *mockEventQuery) GetEventRef(eventID domain.EventID) (access.EventRef, error) {
 	return m.ref, nil
+}
+
+type mockDiscussionRepo struct {
+	items map[domain.EventID]*discussion.Discussion
+}
+
+func (m *mockDiscussionRepo) Save(disc *discussion.Discussion) error {
+	m.items[disc.EventID()] = disc
+	return nil
+}
+func (m *mockDiscussionRepo) FindByEvent(eventID domain.EventID) (*discussion.Discussion, error) {
+	disc, ok := m.items[eventID]
+	if !ok {
+		return nil, nil
+	}
+	return disc, nil
 }
