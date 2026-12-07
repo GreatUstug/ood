@@ -17,6 +17,7 @@ func (m *mockInvitationRepo) Save(inv *invitation.Invitation) error {
 		m.items = make(map[domain.InvitationID]*invitation.Invitation)
 	}
 	m.items[inv.ID()] = inv
+	m.saved = append(m.saved, inv)
 	return nil
 }
 func (m *mockInvitationRepo) FindByID(id domain.InvitationID) (*invitation.Invitation, error) {
@@ -62,6 +63,11 @@ type mockIdentity struct {
 
 func (m *mockIdentity) CurrentUser() (domain.UserID, string) {
 	return m.userID, m.email
+}
+
+func (m *mockIdentity) SetCurrUser(id domain.UserID, email string) {
+	m.userID = id
+	m.email = email
 }
 
 type mockEventQuery struct {

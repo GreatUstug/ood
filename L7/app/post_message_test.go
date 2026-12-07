@@ -77,7 +77,8 @@ func TestPostMessageService(t *testing.T) {
 
 				disc := repoDisc.items["event-1"]
 				if disc != nil {
-					assert.Empty(t, disc.Read(access.Decision{Allow: true}))
+					msgs, _ := disc.Read(access.Decision{Allow: true})
+					assert.Empty(t, msgs)
 				}
 			} else {
 				require.NoError(t, err)

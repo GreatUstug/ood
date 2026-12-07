@@ -9,4 +9,7 @@
 * `go run programm`
 - **hint: вместо `programm` используйте своё имя**
 
-## Для сборки и использования Docker
+## Для сборки и использования Docker(Подобие CI/CD)
+* `docker build -t demonstrate .`
+* `docker run demonstrate`
+- **hint: вместо ` demonstrate` используйте своё имя** 
