@@ -2,6 +2,7 @@ package main
 
 import (
 	"L7/app"
+	"L7/app/invitation"
 	"L7/domain"
 	"L7/domain/access"
 	"L7/infra/memory"
@@ -24,10 +25,10 @@ func main() {
 	})
 
 	inviteSvc := app.NewInviteGuestService(eventQuery, identity, invRepo)
-	acceptSvc := app.NewAcceptInvitationService(eventQuery, identity, invRepo, publisher)
+	acceptSvc := invitation.NewAcceptInvitationService(eventQuery, identity, invRepo, publisher)
 	postSvc := app.NewPostMessageService(eventQuery, identity, invRepo, discRepo, access.NewGuestAccessPolicy())
 	readSvc := app.NewReadDiscussionService(eventQuery, identity, invRepo, discRepo, access.NewGuestAccessPolicy())
-	revokeSvc := app.NewRevokeInvitationService(eventQuery, identity, invRepo, publisher)
+	revokeSvc := invitation.NewRevokeInvitationService(eventQuery, identity, invRepo, publisher)
 
 	fmt.Println("=== Начало работы сервиса ===")
 

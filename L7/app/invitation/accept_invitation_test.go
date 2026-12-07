@@ -1,6 +1,7 @@
-package app
+package invitation
 
 import (
+	"L7/app"
 	"L7/domain"
 	"L7/domain/access"
 	"L7/domain/invitation"
@@ -16,7 +17,7 @@ func TestAcceptInvitationService(t *testing.T) {
 	organizerID := domain.UserID("org-1")
 
 	inv := invitation.NewInvitation("inv-1", "event-1", guestEmail)
-	repo := &mockInvitationRepo{
+	repo := &app.mockInvitationRepo{
 		items: map[domain.InvitationID]*invitation.Invitation{
 			"inv-1": inv,
 		},
@@ -50,7 +51,7 @@ func TestAcceptInvitationService(t *testing.T) {
 			currentEmail:  "other@example.com",
 			eventRef:      access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusActive},
 			invID:         "inv-1",
-			expectedError: ErrForbidden,
+			expectedError: app.ErrForbidden,
 			checkStatus: func(t *testing.T, inv *invitation.Invitation) {
 				assert.Equal(t, invitation.StatusPending, inv.Status())
 			},
@@ -62,7 +63,7 @@ func TestAcceptInvitationService(t *testing.T) {
 			currentEmail:  guestEmail,
 			eventRef:      access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusCancelled},
 			invID:         "inv-1",
-			expectedError: ErrEventCancelled,
+			expectedError: app.ErrEventCancelled,
 			checkStatus: func(t *testing.T, inv *invitation.Invitation) {
 				assert.Equal(t, invitation.StatusPending, inv.Status())
 			},
@@ -74,7 +75,7 @@ func TestAcceptInvitationService(t *testing.T) {
 			currentEmail:  guestEmail,
 			eventRef:      access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusActive},
 			invID:         "non-existent-id",
-			expectedError: ErrNotFound,
+			expectedError: app.ErrNotFound,
 			checkStatus:   nil,
 			checkPublish:  false,
 		},
@@ -82,9 +83,9 @@ func TestAcceptInvitationService(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			identity := &mockIdentity{userID: tt.currentUserID, email: tt.currentEmail}
-			eventQuery := &mockEventQuery{ref: tt.eventRef}
-			publisher := &mockPublisher{}
+			identity := &app.mockIdentity{userID: tt.currentUserID, email: tt.currentEmail}
+			eventQuery := &app.mockEventQuery{ref: tt.eventRef}
+			publisher := &app.mockPublisher{}
 
 			_ = inv.Revoke()
 			inv = invitation.NewInvitation("inv-1", "event-1", guestEmail)

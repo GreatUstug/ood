@@ -1,51 +1,58 @@
-package app
+package invitation
 
 import (
+	"L7/app"
 	"L7/contracts"
 	"L7/domain"
 	"L7/domain/access"
 )
 
-type AcceptInvitationService struct {
+type RevokeInvitationService struct {
 	events      contracts.EventQueryService
 	identity    contracts.IdentityProvider
 	invitations contracts.InvitationRepo
 	publisher   contracts.ParticipantPublisher
 }
 
-func NewAcceptInvitationService(
+func NewRevokeInvitationService(
 	events contracts.EventQueryService,
 	identity contracts.IdentityProvider,
 	invitations contracts.InvitationRepo,
 	publisher contracts.ParticipantPublisher,
-) *AcceptInvitationService {
-	return &AcceptInvitationService{
+) *RevokeInvitationService {
+	return &RevokeInvitationService{
 		events:      events,
 		identity:    identity,
 		invitations: invitations,
 		publisher:   publisher,
 	}
 }
-func (s *AcceptInvitationService) Execute(invID domain.InvitationID) error {
-	_, currentEmail := s.identity.CurrentUser()
+
+func (s *RevokeInvitationService) Execute(invID domain.InvitationID) error {
+	currUserID, _ := s.identity.CurrentUser()
+
 	inv, err := s.invitations.FindByID(invID)
 	if err != nil {
 		return err
 	}
 	if inv == nil {
-		return ErrNotFound
+		return app.ErrNotFound
 	}
-	if inv.Email() != currentEmail {
-		return ErrForbidden
-	}
+
 	ref, err := s.events.GetEventRef(inv.EventID())
 	if err != nil {
 		return err
 	}
-	if ref.State != access.StatusActive {
-		return ErrEventCancelled
+
+	if currUserID != ref.OrganizerID {
+		return app.ErrForbidden
 	}
-	err = inv.Accept()
+
+	if ref.State != access.StatusActive {
+		return app.ErrEventCancelled
+	}
+
+	err = inv.Revoke()
 	if err != nil {
 		return err
 	}
@@ -56,12 +63,10 @@ func (s *AcceptInvitationService) Execute(invID domain.InvitationID) error {
 	}
 
 	acceptedInvs, _ := s.invitations.FindAcceptedByEvent(inv.EventID())
-
 	var participantIDs []domain.UserID
 	for _, a := range acceptedInvs {
-		participantIDs = append(participantIDs, domain.UserID(a.Email())) // Упрощение для лабы
+		participantIDs = append(participantIDs, domain.UserID(a.Email()))
 	}
-
 	_ = s.publisher.Publish(inv.EventID(), participantIDs)
 
 	return nil

@@ -1,6 +1,7 @@
-package app
+package invitation
 
 import (
+	"L7/app"
 	"L7/domain"
 	"L7/domain/access"
 	"L7/domain/invitation"
@@ -39,7 +40,7 @@ func TestRevokeInvitationService(t *testing.T) {
 			currentUserID: otherUserID,
 			eventRef:      activeEvent,
 			inv:           invitation.NewInvitation("inv-1", "event-1", "guest@mail.ru"),
-			expectedError: ErrForbidden,
+			expectedError: app.ErrForbidden,
 			checkStatus:   invitation.StatusPending,
 			checkPublish:  false,
 		},
@@ -60,14 +61,14 @@ func TestRevokeInvitationService(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			repo := &mockInvitationRepo{
+			repo := &app.mockInvitationRepo{
 				items: map[domain.InvitationID]*invitation.Invitation{
 					tt.inv.ID(): tt.inv,
 				},
 			}
-			identity := &mockIdentity{userID: tt.currentUserID, email: "any@mail.ru"}
-			eventQuery := &mockEventQuery{ref: tt.eventRef}
-			publisher := &mockPublisher{}
+			identity := &app.mockIdentity{userID: tt.currentUserID, email: "any@mail.ru"}
+			eventQuery := &app.mockEventQuery{ref: tt.eventRef}
+			publisher := &app.mockPublisher{}
 
 			service := NewRevokeInvitationService(eventQuery, identity, repo, publisher)
 
