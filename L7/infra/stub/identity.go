@@ -1,0 +1,21 @@
+package stub
+
+import "L7/domain"
+
+type Identity struct {
+	currentUserID domain.UserID
+	currentEmail  string
+}
+
+func NewIdentity() Identity {
+	return Identity{}
+}
+
+func (i *Identity) SetCurrUser(id domain.UserID, email string) {
+	i.currentUserID = id
+	i.currentEmail = email
+}
+
+func (i *Identity) CurrentUserID() domain.UserID {
+	return i.currentUserID
+}
