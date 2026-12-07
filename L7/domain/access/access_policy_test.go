@@ -45,7 +45,7 @@ func TestGuestAccessPolicy(t *testing.T) {
 		name        string
 		action      string
 		event       EventRef
-		inv         invitation.Invitation
+		inv         *invitation.Invitation
 		user        domain.UserID
 		email       string
 		expectAllow bool

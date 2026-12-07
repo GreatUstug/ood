@@ -7,6 +7,7 @@ import (
 )
 
 type mockInvitationRepo struct {
+	saved []*invitation.Invitation
 	items map[domain.InvitationID]*invitation.Invitation
 }
 

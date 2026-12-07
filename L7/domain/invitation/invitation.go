@@ -14,8 +14,8 @@ type Invitation struct {
 }
 
 // NewInvitation / Время создается в конструкторе, так как не реализуется внешний клиент
-func NewInvitation(id domain.InvitationID, eventID domain.EventID, email string) Invitation {
-	return Invitation{
+func NewInvitation(id domain.InvitationID, eventID domain.EventID, email string) *Invitation {
+	return &Invitation{
 		id:        id,
 		eventID:   eventID,
 		email:     email,

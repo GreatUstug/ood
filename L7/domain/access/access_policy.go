@@ -22,19 +22,19 @@ func NewGuestAccessPolicy() *GuestAccessPolicy {
 	return &GuestAccessPolicy{}
 }
 
-func (p *GuestAccessPolicy) CanReadDiscussion(ref EventRef, inv invitation.Invitation, currUser domain.UserID, currEmail string) Decision {
+func (p *GuestAccessPolicy) CanReadDiscussion(ref EventRef, inv *invitation.Invitation, currUser domain.UserID, currEmail string) Decision {
 	return p.checkAccess(ref, inv, currUser, currEmail, true)
 }
 
-func (p *GuestAccessPolicy) CanPostMessage(ref EventRef, inv invitation.Invitation, currUser domain.UserID, currEmail string) Decision {
+func (p *GuestAccessPolicy) CanPostMessage(ref EventRef, inv *invitation.Invitation, currUser domain.UserID, currEmail string) Decision {
 	return p.checkAccess(ref, inv, currUser, currEmail, true)
 }
 
-func (p *GuestAccessPolicy) CanReadGiftList(ref EventRef, inv invitation.Invitation, currUser domain.UserID, currEmail string) Decision {
+func (p *GuestAccessPolicy) CanReadGiftList(ref EventRef, inv *invitation.Invitation, currUser domain.UserID, currEmail string) Decision {
 	return p.checkAccess(ref, inv, currUser, currEmail, false)
 }
 
-func (p *GuestAccessPolicy) checkAccess(ref EventRef, inv invitation.Invitation, currUser domain.UserID, currEmail string, isDiscussion bool) Decision {
+func (p *GuestAccessPolicy) checkAccess(ref EventRef, inv *invitation.Invitation, currUser domain.UserID, currEmail string, isDiscussion bool) Decision {
 	if ref.State != StatusActive {
 		return Decision{Allow: false, Reason: "event is cancelled"}
 	}
