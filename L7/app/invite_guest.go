@@ -5,7 +5,6 @@ import (
 	"L7/domain"
 	"L7/domain/access"
 	"L7/domain/invitation"
-	"context"
 )
 
 type InviteGuestService struct {
@@ -26,9 +25,9 @@ func NewInviteGuestService(
 	}
 }
 
-func (s *InviteGuestService) Execute(ctx context.Context, eventID domain.EventID, email string) (*invitation.Invitation, error) {
-	currentUserID, currentEmail := s.identity.CurrentUser(ctx)
-	ref, err := s.events.GetEventRef(ctx, eventID)
+func (s *InviteGuestService) Execute(eventID domain.EventID, email string) (*invitation.Invitation, error) {
+	currentUserID, currentEmail := s.identity.CurrentUser()
+	ref, err := s.events.GetEventRef(eventID)
 	if err != nil {
 		return nil, err
 	}
@@ -41,16 +40,16 @@ func (s *InviteGuestService) Execute(ctx context.Context, eventID domain.EventID
 	if email == currentEmail {
 		return nil, ErrCannotInviteSelf
 	}
-	existing, err := s.invitations.FindByEventAndEmail(ctx, eventID, email)
+	existing, err := s.invitations.FindByEventAndEmail(eventID, email)
 	if err == nil && existing != nil {
 		return existing, nil
 	}
 	newInv := invitation.NewInvitation(domain.InvitationID("inv-"+email), eventID, email)
 
-	err = s.invitations.Save(ctx, &newInv)
+	err = s.invitations.Save(newInv)
 	if err != nil {
 		return nil, err
 	}
 
-	return &newInv, nil
+	return newInv, nil
 }

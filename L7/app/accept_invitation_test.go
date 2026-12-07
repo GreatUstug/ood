@@ -4,7 +4,6 @@ import (
 	"L7/domain"
 	"L7/domain/access"
 	"L7/domain/invitation"
-	"context"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -93,7 +92,7 @@ func TestAcceptInvitationService(t *testing.T) {
 
 			service := NewAcceptInvitationService(eventQuery, identity, repo, publisher)
 
-			err := service.Execute(context.Background(), tt.invID)
+			err := service.Execute(tt.invID)
 
 			if tt.expectedError != nil {
 				require.Error(t, err)

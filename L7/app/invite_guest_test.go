@@ -1,7 +1,6 @@
 package app
 
 import (
-	"context"
 	"testing"
 
 	"L7/domain"
@@ -12,7 +11,6 @@ import (
 )
 
 func TestInviteGuestService(t *testing.T) {
-	ctx := context.Background()
 	organizerID := domain.UserID("user-organizer")
 	organizerEmail := "organizer@example.com"
 
@@ -72,7 +70,7 @@ func TestInviteGuestService(t *testing.T) {
 
 			service := NewInviteGuestService(eventQuery, identity, repo)
 
-			inv, err := service.Execute(ctx, "event-1", tt.targetEmail)
+			inv, err := service.Execute("event-1", tt.targetEmail)
 
 			if tt.expectedError != nil {
 				require.Error(t, err)
