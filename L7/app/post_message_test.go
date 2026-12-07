@@ -5,7 +5,6 @@ import (
 	"L7/domain/access"
 	"L7/domain/discussion"
 	"L7/domain/invitation"
-	"context"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -13,8 +12,6 @@ import (
 )
 
 func TestPostMessageService(t *testing.T) {
-	ctx := context.Background()
-
 	guestID := domain.UserID("guest-1")
 	guestEmail := "guest@example.com"
 	organizerID := domain.UserID("org-1")

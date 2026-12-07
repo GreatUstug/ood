@@ -7,8 +7,8 @@ type Identity struct {
 	currentEmail  string
 }
 
-func NewIdentity() Identity {
-	return Identity{}
+func NewIdentity() *Identity {
+	return &Identity{}
 }
 
 func (i *Identity) SetCurrUser(id domain.UserID, email string) {
@@ -16,6 +16,6 @@ func (i *Identity) SetCurrUser(id domain.UserID, email string) {
 	i.currentEmail = email
 }
 
-func (i *Identity) CurrentUserID() domain.UserID {
-	return i.currentUserID
+func (i *Identity) CurrentUser() (domain.UserID, string) {
+	return i.currentUserID, i.currentEmail
 }

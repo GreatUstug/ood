@@ -13,6 +13,9 @@ type mockInvitationRepo struct {
 }
 
 func (m *mockInvitationRepo) Save(inv *invitation.Invitation) error {
+	if m.items == nil {
+		m.items = make(map[domain.InvitationID]*invitation.Invitation)
+	}
 	m.items[inv.ID()] = inv
 	return nil
 }

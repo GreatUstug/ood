@@ -24,6 +24,7 @@ type EventQueryService interface {
 }
 
 type IdentityProvider interface {
+	SetCurrUser(id domain.UserID, email string)
 	CurrentUser() (domain.UserID, string)
 }
 
