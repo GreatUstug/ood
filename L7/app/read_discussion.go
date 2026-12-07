@@ -55,6 +55,5 @@ func (s *ReadDiscussionService) Execute(eventID domain.EventID) ([]discussion.Me
 		return []discussion.Message{}, nil
 	}
 
-	// 6. Читаем сообщения
 	return disc.Read(decision)
 }
