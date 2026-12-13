@@ -52,7 +52,7 @@ func (s *RevokeInvitationService) Execute(invID domain.InvitationID) error {
 		return app.ErrEventCancelled
 	}
 
-	err = inv.Revoke()
+	newInv, err := inv.Revoke()
 	if err != nil {
 		return err
 	}
@@ -62,12 +62,12 @@ func (s *RevokeInvitationService) Execute(invID domain.InvitationID) error {
 		return err
 	}
 
-	acceptedInvs, _ := s.invitations.FindAcceptedByEvent(inv.EventID())
+	acceptedInvs, _ := s.invitations.FindAcceptedByEvent(newInv.EventID())
 	var participantIDs []domain.UserID
 	for _, a := range acceptedInvs {
 		participantIDs = append(participantIDs, domain.UserID(a.Email()))
 	}
-	_ = s.publisher.Publish(inv.EventID(), participantIDs)
+	_ = s.publisher.Publish(newInv.EventID(), participantIDs)
 
 	return nil
 }

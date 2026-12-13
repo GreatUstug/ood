@@ -62,7 +62,7 @@ func (s *InvitationService) Execute(invID domain.InvitationID) error {
 		participantIDs = append(participantIDs, domain.UserID(a.Email()))
 	}
 
-	_ = s.publisher.Publish(inv.EventID(), participantIDs)
+	_ = s.publisher.Publish(newInv.EventID(), participantIDs)
 
 	return nil
 }
