@@ -8,4 +8,5 @@ var (
 	ErrCannotInviteSelf = errors.New("cannot invite yourself")
 	ErrNotFound         = errors.New("invitation not found")
 	ErrAccessDenied     = errors.New("access denied for discussion operation")
+	ErrEventNotFound    = errors.New("event not found")
 )

@@ -20,6 +20,7 @@ func (m *MockInvitationRepo) Save(inv *invitation.Invitation) error {
 	m.Saved = append(m.Saved, inv)
 	return nil
 }
+
 func (m *MockInvitationRepo) FindByID(id domain.InvitationID) (*invitation.Invitation, error) {
 	inv, ok := m.Items[id]
 	if !ok {
@@ -27,6 +28,7 @@ func (m *MockInvitationRepo) FindByID(id domain.InvitationID) (*invitation.Invit
 	}
 	return inv, nil
 }
+
 func (m *MockInvitationRepo) FindByEventAndEmail(eventID domain.EventID, email string) (*invitation.Invitation, error) {
 	for _, inv := range m.Items {
 		if inv.EventID() == eventID && inv.Email() == email {
@@ -35,6 +37,7 @@ func (m *MockInvitationRepo) FindByEventAndEmail(eventID domain.EventID, email s
 	}
 	return nil, nil
 }
+
 func (m *MockInvitationRepo) FindAcceptedByEvent(eventID domain.EventID) ([]*invitation.Invitation, error) {
 	var res []*invitation.Invitation
 	for _, inv := range m.Items {
@@ -71,11 +74,15 @@ func (m *MockIdentity) SetCurrUser(id domain.UserID, email string) {
 }
 
 type MockEventQuery struct {
-	Ref access.EventRef
+	Refs map[domain.EventID]access.EventRef
 }
 
 func (m *MockEventQuery) GetEventRef(eventID domain.EventID) (access.EventRef, error) {
-	return m.Ref, nil
+	ref, ok := m.Refs[eventID]
+	if !ok {
+		return access.EventRef{}, ErrEventNotFound
+	}
+	return ref, nil
 }
 
 type MockDiscussionRepo struct {
@@ -83,13 +90,29 @@ type MockDiscussionRepo struct {
 }
 
 func (m *MockDiscussionRepo) Save(disc *discussion.Discussion) error {
+	if m.Items == nil {
+		m.Items = make(map[domain.EventID]*discussion.Discussion)
+	}
 	m.Items[disc.EventID()] = disc
 	return nil
 }
+
 func (m *MockDiscussionRepo) FindByEvent(eventID domain.EventID) (*discussion.Discussion, error) {
 	disc, ok := m.Items[eventID]
 	if !ok {
 		return nil, nil
 	}
 	return disc, nil
+}
+
+func (m *MockDiscussionRepo) GetOrCreate(eventID domain.EventID) (*discussion.Discussion, error) {
+	if m.Items == nil {
+		m.Items = make(map[domain.EventID]*discussion.Discussion)
+	}
+	if disc, ok := m.Items[eventID]; ok {
+		return disc, nil
+	}
+	disc := discussion.NewDiscussion(eventID)
+	m.Items[eventID] = &disc
+	return &disc, nil
 }

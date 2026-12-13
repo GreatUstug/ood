@@ -43,19 +43,14 @@ func (s *PostMessageService) Execute(eventID domain.EventID, text string) error 
 
 	inv, _ := s.invitations.FindByEventAndEmail(eventID, currEmail)
 
-	var decision access.Decision
-	decision = s.policy.CanPostMessage(ref, inv, currUserID, currEmail)
-
+	decision := s.policy.CanPostMessage(ref, inv, currUserID, currEmail)
 	if !decision.Allow {
 		return app.ErrAccessDenied
 	}
 
-	disc, err := s.discussions.FindByEvent(eventID)
+	disc, err := s.discussions.GetOrCreate(eventID)
 	if err != nil {
 		return err
-	}
-	if disc == nil {
-		disc = discussion.NewDiscussion(eventID)
 	}
 
 	msg := discussion.Message{

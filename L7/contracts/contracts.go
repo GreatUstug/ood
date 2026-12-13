@@ -17,6 +17,7 @@ type InvitationRepo interface {
 type DiscussionRepo interface {
 	Save(disc *discussion.Discussion) error
 	FindByEvent(eventID domain.EventID) (*discussion.Discussion, error)
+	GetOrCreate(eventID domain.EventID) (*discussion.Discussion, error)
 }
 
 type EventQueryService interface {

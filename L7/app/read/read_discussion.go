@@ -43,7 +43,6 @@ func (s *ReadDiscussionService) Execute(eventID domain.EventID) ([]discussion.Me
 	inv, _ := s.invitations.FindByEventAndEmail(eventID, currEmail)
 
 	decision := s.policy.CanReadDiscussion(ref, inv, currUserID, currEmail)
-
 	if !decision.Allow {
 		return nil, app.ErrAccessDenied
 	}
