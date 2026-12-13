@@ -6,11 +6,12 @@ import (
 )
 
 type Invitation struct {
-	id        domain.InvitationID
-	eventID   domain.EventID
-	email     string
-	status    domain.InvitationStatus
-	createdAt time.Time
+	id             domain.InvitationID
+	eventID        domain.EventID
+	email          string
+	status         domain.InvitationStatus
+	acceptedUserID domain.UserID
+	createdAt      time.Time
 }
 
 // NewInvitation / Время создается в конструкторе, так как не реализуется внешний клиент
@@ -40,7 +41,7 @@ func (i Invitation) Status() domain.InvitationStatus {
 	return i.status
 }
 
-func (i Invitation) Accept() (Invitation, error) {
+func (i Invitation) Accept(userID domain.UserID) (Invitation, error) {
 	if i.status == StatusAccepted {
 		return i, ErrAlreadyAccepted
 	}
@@ -48,6 +49,7 @@ func (i Invitation) Accept() (Invitation, error) {
 		return i, ErrAlreadyRevoked
 	}
 	i.status = StatusAccepted
+	i.acceptedUserID = userID
 	return i, nil
 }
 

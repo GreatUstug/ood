@@ -35,3 +35,14 @@ func (r *DiscussionRepo) FindByEvent(eventID domain.EventID) (*discussion.Discus
 	}
 	return disc, nil
 }
+
+func (r *DiscussionRepo) GetOrCreate(eventID domain.EventID) (*discussion.Discussion, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if disc, ok := r.items[eventID]; ok {
+		return disc, nil
+	}
+	disc := discussion.NewDiscussion(eventID)
+	r.items[eventID] = &disc
+	return &disc, nil
+}

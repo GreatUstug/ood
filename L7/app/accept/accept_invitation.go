@@ -28,7 +28,7 @@ func NewAcceptInvitationService(
 	}
 }
 func (s *InvitationService) Execute(invID domain.InvitationID) error {
-	_, currentEmail := s.identity.CurrentUser()
+	currUserID, currentEmail := s.identity.CurrentUser()
 	inv, err := s.invitations.FindByID(invID)
 	if err != nil {
 		return err
@@ -46,17 +46,16 @@ func (s *InvitationService) Execute(invID domain.InvitationID) error {
 	if ref.State != access.StatusActive {
 		return app.ErrEventCancelled
 	}
-	err = inv.Accept()
+	newInv, err := inv.Accept(currUserID)
 	if err != nil {
 		return err
 	}
 
-	err = s.invitations.Save(inv)
-	if err != nil {
+	if err = s.invitations.Save(&newInv); err != nil {
 		return err
 	}
 
-	acceptedInvs, _ := s.invitations.FindAcceptedByEvent(inv.EventID())
+	acceptedInvs, _ := s.invitations.FindAcceptedByEvent(newInv.EventID())
 
 	var participantIDs []domain.UserID
 	for _, a := range acceptedInvs {

@@ -19,8 +19,8 @@ type Discussion struct {
 	messages []Message
 }
 
-func NewDiscussion(eventID domain.EventID) *Discussion {
-	return &Discussion{
+func NewDiscussion(eventID domain.EventID) Discussion {
+	return Discussion{
 		eventID:  eventID,
 		messages: make([]Message, 0),
 	}
