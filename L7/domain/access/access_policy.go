@@ -46,6 +46,10 @@ func (p *GuestAccessPolicy) checkAccess(ref EventRef, inv *invitation.Invitation
 		return Decision{Allow: true}
 	}
 
+	if inv == nil {
+		return Decision{Allow: false, Reason: "no invitation for current user"}
+	}
+
 	if inv.Status() != invitation.StatusAccepted {
 		return Decision{Allow: false, Reason: "inv is not accepted"}
 	}

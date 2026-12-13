@@ -20,7 +20,7 @@ func (q *EventQuery) AddEvent(ref access.EventRef) {
 func (q *EventQuery) GetEventRef(eventID domain.EventID) (access.EventRef, error) {
 	ref, ok := q.events[eventID]
 	if !ok {
-		return access.EventRef{}, nil
+		return access.EventRef{}, ErrEventNotFound
 	}
 	return ref, nil
 }
