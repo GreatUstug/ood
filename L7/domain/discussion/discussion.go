@@ -49,5 +49,5 @@ func (d *Discussion) Read(decision access.Decision) ([]Message, error) {
 	}
 	result := make([]Message, len(d.messages))
 	copy(result, d.messages)
-	return d.messages, nil
+	return result, nil
 }
