@@ -66,10 +66,10 @@ func (s *PostMessageService) Execute(eventID domain.EventID, text string) error 
 		CreatedAt: time.Now(),
 	}
 
-	err = disc.Post(msg, decision)
+	newDisc, err := disc.Post(msg, decision)
 	if err != nil {
 		return err
 	}
 
-	return s.discussions.Save(disc)
+	return s.discussions.Save(&newDisc)
 }
