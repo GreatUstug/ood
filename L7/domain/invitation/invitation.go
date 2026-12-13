@@ -14,8 +14,8 @@ type Invitation struct {
 }
 
 // NewInvitation / Время создается в конструкторе, так как не реализуется внешний клиент
-func NewInvitation(id domain.InvitationID, eventID domain.EventID, email string) *Invitation {
-	return &Invitation{
+func NewInvitation(id domain.InvitationID, eventID domain.EventID, email string) Invitation {
+	return Invitation{
 		id:        id,
 		eventID:   eventID,
 		email:     email,
@@ -24,37 +24,37 @@ func NewInvitation(id domain.InvitationID, eventID domain.EventID, email string)
 	}
 }
 
-func (i *Invitation) ID() domain.InvitationID {
+func (i Invitation) ID() domain.InvitationID {
 	return i.id
 }
 
-func (i *Invitation) EventID() domain.EventID {
+func (i Invitation) EventID() domain.EventID {
 	return i.eventID
 }
 
-func (i *Invitation) Email() string {
+func (i Invitation) Email() string {
 	return i.email
 }
 
-func (i *Invitation) Status() domain.InvitationStatus {
+func (i Invitation) Status() domain.InvitationStatus {
 	return i.status
 }
 
-func (i *Invitation) Accept() error {
+func (i Invitation) Accept() (Invitation, error) {
 	if i.status == StatusAccepted {
-		return ErrAlreadyAccepted
+		return i, ErrAlreadyAccepted
 	}
 	if i.status == StatusRevoked {
-		return ErrAlreadyRevoked
+		return i, ErrAlreadyRevoked
 	}
 	i.status = StatusAccepted
-	return nil
+	return i, nil
 }
 
-func (i *Invitation) Revoke() error {
+func (i Invitation) Revoke() (Invitation, error) {
 	if i.status == StatusRevoked {
-		return ErrAlreadyRevoked
+		return i, ErrAlreadyRevoked
 	}
 	i.status = StatusRevoked
-	return nil
+	return i, nil
 }
