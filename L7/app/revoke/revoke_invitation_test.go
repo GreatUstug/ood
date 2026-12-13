@@ -1,4 +1,4 @@
-package invitation
+package revoke
 
 import (
 	"L7/app"
@@ -61,14 +61,14 @@ func TestRevokeInvitationService(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			repo := &app.mockInvitationRepo{
-				items: map[domain.InvitationID]*invitation.Invitation{
+			repo := &app.MockInvitationRepo{
+				Items: map[domain.InvitationID]*invitation.Invitation{
 					tt.inv.ID(): tt.inv,
 				},
 			}
-			identity := &app.mockIdentity{userID: tt.currentUserID, email: "any@mail.ru"}
-			eventQuery := &app.mockEventQuery{ref: tt.eventRef}
-			publisher := &app.mockPublisher{}
+			identity := &app.MockIdentity{UserID: tt.currentUserID, Email: "any@mail.ru"}
+			eventQuery := &app.MockEventQuery{Ref: tt.eventRef}
+			publisher := &app.MockPublisher{}
 
 			service := NewRevokeInvitationService(eventQuery, identity, repo, publisher)
 
@@ -81,12 +81,12 @@ func TestRevokeInvitationService(t *testing.T) {
 				require.NoError(t, err)
 			}
 
-			assert.Equal(t, tt.checkStatus, repo.items["inv-1"].Status())
+			assert.Equal(t, tt.checkStatus, repo.Items["inv-1"].Status())
 
 			if tt.checkPublish {
-				assert.Equal(t, domain.EventID("event-1"), publisher.publishedEventID)
+				assert.Equal(t, domain.EventID("event-1"), publisher.PublishedEventID)
 			} else {
-				assert.Empty(t, publisher.publishedEventID)
+				assert.Empty(t, publisher.PublishedEventID)
 			}
 		})
 	}

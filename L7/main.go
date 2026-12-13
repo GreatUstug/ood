@@ -1,8 +1,9 @@
 package main
 
 import (
-	"L7/app"
-	"L7/app/invitation"
+	"L7/app/invite"
+	"L7/app/post"
+	"L7/app/read"
 	"L7/domain"
 	"L7/domain/access"
 	"L7/infra/memory"
@@ -24,11 +25,11 @@ func main() {
 		State:       access.StatusActive,
 	})
 
-	inviteSvc := app.NewInviteGuestService(eventQuery, identity, invRepo)
-	acceptSvc := invitation.NewAcceptInvitationService(eventQuery, identity, invRepo, publisher)
-	postSvc := app.NewPostMessageService(eventQuery, identity, invRepo, discRepo, access.NewGuestAccessPolicy())
-	readSvc := app.NewReadDiscussionService(eventQuery, identity, invRepo, discRepo, access.NewGuestAccessPolicy())
-	revokeSvc := invitation.NewRevokeInvitationService(eventQuery, identity, invRepo, publisher)
+	inviteSvc := invite.NewInviteGuestService(eventQuery, identity, invRepo)
+	acceptSvc := invite.NewAcceptInvitationService(eventQuery, identity, invRepo, publisher)
+	postSvc := post.NewPostMessageService(eventQuery, identity, invRepo, discRepo, access.NewGuestAccessPolicy())
+	readSvc := read.NewReadDiscussionService(eventQuery, identity, invRepo, discRepo, access.NewGuestAccessPolicy())
+	revokeSvc := invite.NewRevokeInvitationService(eventQuery, identity, invRepo, publisher)
 
 	fmt.Println("=== Начало работы сервиса ===")
 
@@ -89,6 +90,5 @@ func main() {
 	} else {
 		fmt.Println("ОШИБКА! Гость прочитал обсуждение после отзыва.")
 	}
-
 	fmt.Println("\n=== Завершение работы сервиса ===")
 }

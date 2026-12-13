@@ -1,4 +1,4 @@
-package invitation
+package accept
 
 import (
 	"L7/app"
@@ -17,8 +17,8 @@ func TestAcceptInvitationService(t *testing.T) {
 	organizerID := domain.UserID("org-1")
 
 	inv := invitation.NewInvitation("inv-1", "event-1", guestEmail)
-	repo := &app.mockInvitationRepo{
-		items: map[domain.InvitationID]*invitation.Invitation{
+	repo := &app.MockInvitationRepo{
+		Items: map[domain.InvitationID]*invitation.Invitation{
 			"inv-1": inv,
 		},
 	}
@@ -83,13 +83,13 @@ func TestAcceptInvitationService(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			identity := &app.mockIdentity{userID: tt.currentUserID, email: tt.currentEmail}
-			eventQuery := &app.mockEventQuery{ref: tt.eventRef}
-			publisher := &app.mockPublisher{}
+			identity := &app.MockIdentity{UserID: tt.currentUserID, Email: tt.currentEmail}
+			eventQuery := &app.MockEventQuery{Ref: tt.eventRef}
+			publisher := &app.MockPublisher{}
 
 			_ = inv.Revoke()
 			inv = invitation.NewInvitation("inv-1", "event-1", guestEmail)
-			repo.items["inv-1"] = inv
+			repo.Items["inv-1"] = inv
 
 			service := NewAcceptInvitationService(eventQuery, identity, repo, publisher)
 
@@ -103,14 +103,14 @@ func TestAcceptInvitationService(t *testing.T) {
 			}
 
 			if tt.checkStatus != nil {
-				tt.checkStatus(t, repo.items["inv-1"])
+				tt.checkStatus(t, repo.Items["inv-1"])
 			}
 
 			if tt.checkPublish {
-				assert.Equal(t, domain.EventID("event-1"), publisher.publishedEventID)
-				assert.Contains(t, publisher.participants, domain.UserID(guestEmail))
+				assert.Equal(t, domain.EventID("event-1"), publisher.PublishedEventID)
+				assert.Contains(t, publisher.Participants, domain.UserID(guestEmail))
 			} else {
-				assert.Empty(t, publisher.publishedEventID)
+				assert.Empty(t, publisher.PublishedEventID)
 			}
 		})
 	}

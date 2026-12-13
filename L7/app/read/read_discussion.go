@@ -1,14 +1,14 @@
-package app
+package read
 
 import (
+	"L7/app"
 	"L7/contracts"
 	"L7/domain"
 	"L7/domain/access"
 	"L7/domain/discussion"
-	"time"
 )
 
-type PostMessageService struct {
+type ReadDiscussionService struct {
 	events      contracts.EventQueryService
 	identity    contracts.IdentityProvider
 	invitations contracts.InvitationRepo
@@ -16,14 +16,14 @@ type PostMessageService struct {
 	policy      *access.GuestAccessPolicy
 }
 
-func NewPostMessageService(
+func NewReadDiscussionService(
 	events contracts.EventQueryService,
 	identity contracts.IdentityProvider,
 	invitations contracts.InvitationRepo,
 	discussions contracts.DiscussionRepo,
 	policy *access.GuestAccessPolicy,
-) *PostMessageService {
-	return &PostMessageService{
+) *ReadDiscussionService {
+	return &ReadDiscussionService{
 		events:      events,
 		identity:    identity,
 		invitations: invitations,
@@ -32,43 +32,29 @@ func NewPostMessageService(
 	}
 }
 
-func (s *PostMessageService) Execute(eventID domain.EventID, text string) error {
+func (s *ReadDiscussionService) Execute(eventID domain.EventID) ([]discussion.Message, error) {
 	currUserID, currEmail := s.identity.CurrentUser()
 
 	ref, err := s.events.GetEventRef(eventID)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	inv, _ := s.invitations.FindByEventAndEmail(eventID, currEmail)
 
-	var decision access.Decision
-	decision = s.policy.CanPostMessage(ref, inv, currUserID, currEmail)
+	decision := s.policy.CanReadDiscussion(ref, inv, currUserID, currEmail)
 
 	if !decision.Allow {
-		return ErrAccessDenied
+		return nil, app.ErrAccessDenied
 	}
 
 	disc, err := s.discussions.FindByEvent(eventID)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if disc == nil {
-		disc = discussion.NewDiscussion(eventID)
+		return []discussion.Message{}, nil
 	}
 
-	msg := discussion.Message{
-		ID:        "msg-" + time.Now().Format("150405"),
-		AuthorID:  currUserID,
-		EventID:   eventID,
-		Text:      text,
-		CreatedAt: time.Now(),
-	}
-
-	err = disc.Post(msg, decision)
-	if err != nil {
-		return err
-	}
-
-	return s.discussions.Save(disc)
+	return disc.Read(decision)
 }

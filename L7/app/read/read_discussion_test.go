@@ -1,6 +1,7 @@
-package app
+package read
 
 import (
+	"L7/app"
 	"L7/domain"
 	"L7/domain/access"
 	"L7/domain/discussion"
@@ -11,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestPostMessageService(t *testing.T) {
+func TestReadDiscussionService(t *testing.T) {
 	guestID := domain.UserID("guest-1")
 	guestEmail := "guest@example.com"
 	organizerID := domain.UserID("org-1")
@@ -30,7 +31,7 @@ func TestPostMessageService(t *testing.T) {
 		expectedError error
 	}{
 		{
-			name:          "Успешное написание сообщения",
+			name:          "Успешное чтение обсуждения",
 			userID:        guestID,
 			userEmail:     guestEmail,
 			eventRef:      activeEvent,
@@ -38,54 +39,57 @@ func TestPostMessageService(t *testing.T) {
 			expectedError: nil,
 		},
 		{
-			name:          "Отказ: гость не принял приглашение (Pending)",
+			name:          "Отказ: гость не принял приглашение",
 			userID:        guestID,
 			userEmail:     guestEmail,
 			eventRef:      activeEvent,
 			inv:           invitation.NewInvitation("inv-2", "event-1", guestEmail),
-			expectedError: ErrAccessDenied,
+			expectedError: app.ErrAccessDenied,
 		},
 		{
-			name:          "Отказ: организатор пытается писать в свое обсуждение",
+			name:          "Отказ: организатор читает свое обсуждение",
 			userID:        organizerID,
 			userEmail:     "org@example.com",
 			eventRef:      activeEvent,
-			inv:           invitation.NewInvitation("inv-3", "event-1", "org@example.com"), // даже если приглашение есть
-			expectedError: ErrAccessDenied,
+			inv:           nil,
+			expectedError: app.ErrAccessDenied,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			repoInv := &mockInvitationRepo{
-				items: map[domain.InvitationID]*invitation.Invitation{
-					tt.inv.ID(): tt.inv,
+			disc := discussion.NewDiscussion("event-1")
+			_ = disc.Post(discussion.Message{
+				ID: "msg-1", AuthorID: guestID, EventID: "event-1", Text: "Привет!",
+			}, access.Decision{Allow: true})
+
+			repoInv := &app.MockInvitationRepo{
+				Items: map[domain.InvitationID]*invitation.Invitation{},
+			}
+			if tt.inv != nil {
+				repoInv.Items[tt.inv.ID()] = tt.inv
+			}
+
+			repoDisc := &app.MockDiscussionRepo{
+				Items: map[domain.EventID]*discussion.Discussion{
+					"event-1": disc,
 				},
 			}
-			repoDisc := &mockDiscussionRepo{items: make(map[domain.EventID]*discussion.Discussion)}
-			identity := &mockIdentity{userID: tt.userID, email: tt.userEmail}
-			eventQuery := &mockEventQuery{ref: tt.eventRef}
+
+			identity := &app.MockIdentity{UserID: tt.userID, Email: tt.userEmail}
+			eventQuery := &app.MockEventQuery{Ref: tt.eventRef}
 			policy := access.NewGuestAccessPolicy()
 
-			service := NewPostMessageService(eventQuery, identity, repoInv, repoDisc, policy)
+			service := NewReadDiscussionService(eventQuery, identity, repoInv, repoDisc, policy)
 
-			err := service.Execute("event-1", "Привет!")
+			messages, err := service.Execute("event-1")
 
 			if tt.expectedError != nil {
 				require.Error(t, err)
 				assert.ErrorIs(t, err, tt.expectedError)
-
-				disc := repoDisc.items["event-1"]
-				if disc != nil {
-					msgs, _ := disc.Read(access.Decision{Allow: true})
-					assert.Empty(t, msgs)
-				}
+				assert.Nil(t, messages)
 			} else {
 				require.NoError(t, err)
-
-				disc := repoDisc.items["event-1"]
-				require.NotNil(t, disc)
-				messages, _ := disc.Read(access.Decision{Allow: true})
 				assert.Len(t, messages, 1)
 				assert.Equal(t, "Привет!", messages[0].Text)
 			}

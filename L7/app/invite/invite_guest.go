@@ -1,6 +1,7 @@
-package app
+package invite
 
 import (
+	"L7/app"
 	"L7/contracts"
 	"L7/domain"
 	"L7/domain/access"
@@ -32,13 +33,13 @@ func (s *InviteGuestService) Execute(eventID domain.EventID, email string) (*inv
 		return nil, err
 	}
 	if currentUserID != ref.OrganizerID {
-		return nil, ErrForbidden
+		return nil, app.ErrForbidden
 	}
 	if ref.State != access.StatusActive {
-		return nil, ErrEventCancelled
+		return nil, app.ErrEventCancelled
 	}
 	if email == currentEmail {
-		return nil, ErrCannotInviteSelf
+		return nil, app.ErrCannotInviteSelf
 	}
 	existing, err := s.invitations.FindByEventAndEmail(eventID, email)
 	if err == nil && existing != nil {

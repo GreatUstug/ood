@@ -1,6 +1,7 @@
-package app
+package invite
 
 import (
+	"L7/app"
 	"testing"
 
 	"L7/domain"
@@ -42,7 +43,7 @@ func TestInviteGuestService(t *testing.T) {
 			userEmail:     "other@example.com",
 			targetEmail:   "guest@example.com",
 			eventRef:      activeEvent,
-			expectedError: ErrForbidden,
+			expectedError: app.ErrForbidden,
 		},
 		{
 			name:          "Ошибка: событие отменено",
@@ -50,7 +51,7 @@ func TestInviteGuestService(t *testing.T) {
 			userEmail:     organizerEmail,
 			targetEmail:   "guest@example.com",
 			eventRef:      access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusCancelled},
-			expectedError: ErrEventCancelled,
+			expectedError: app.ErrEventCancelled,
 		},
 		{
 			name:          "Ошибка: приглашение самого себя",
@@ -58,15 +59,15 @@ func TestInviteGuestService(t *testing.T) {
 			userEmail:     organizerEmail,
 			targetEmail:   organizerEmail,
 			eventRef:      activeEvent,
-			expectedError: ErrCannotInviteSelf,
+			expectedError: app.ErrCannotInviteSelf,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			repo := &mockInvitationRepo{}
-			identity := &mockIdentity{userID: tt.userID, email: tt.userEmail}
-			eventQuery := &mockEventQuery{ref: tt.eventRef}
+			repo := &app.MockInvitationRepo{}
+			identity := &app.MockIdentity{UserID: tt.userID, Email: tt.userEmail}
+			eventQuery := &app.MockEventQuery{Ref: tt.eventRef}
 
 			service := NewInviteGuestService(eventQuery, identity, repo)
 
@@ -80,7 +81,7 @@ func TestInviteGuestService(t *testing.T) {
 				require.NoError(t, err)
 				assert.NotNil(t, inv)
 				assert.Equal(t, tt.targetEmail, inv.Email())
-				assert.Len(t, repo.saved, 1)
+				assert.Len(t, repo.Saved, 1)
 			}
 		})
 	}

@@ -1,4 +1,4 @@
-package invitation
+package accept
 
 import (
 	"L7/app"
@@ -7,30 +7,28 @@ import (
 	"L7/domain/access"
 )
 
-type RevokeInvitationService struct {
+type InvitationService struct {
 	events      contracts.EventQueryService
 	identity    contracts.IdentityProvider
 	invitations contracts.InvitationRepo
 	publisher   contracts.ParticipantPublisher
 }
 
-func NewRevokeInvitationService(
+func NewAcceptInvitationService(
 	events contracts.EventQueryService,
 	identity contracts.IdentityProvider,
 	invitations contracts.InvitationRepo,
 	publisher contracts.ParticipantPublisher,
-) *RevokeInvitationService {
-	return &RevokeInvitationService{
+) *InvitationService {
+	return &InvitationService{
 		events:      events,
 		identity:    identity,
 		invitations: invitations,
 		publisher:   publisher,
 	}
 }
-
-func (s *RevokeInvitationService) Execute(invID domain.InvitationID) error {
-	currUserID, _ := s.identity.CurrentUser()
-
+func (s *InvitationService) Execute(invID domain.InvitationID) error {
+	_, currentEmail := s.identity.CurrentUser()
 	inv, err := s.invitations.FindByID(invID)
 	if err != nil {
 		return err
@@ -38,21 +36,17 @@ func (s *RevokeInvitationService) Execute(invID domain.InvitationID) error {
 	if inv == nil {
 		return app.ErrNotFound
 	}
-
+	if inv.Email() != currentEmail {
+		return app.ErrForbidden
+	}
 	ref, err := s.events.GetEventRef(inv.EventID())
 	if err != nil {
 		return err
 	}
-
-	if currUserID != ref.OrganizerID {
-		return app.ErrForbidden
-	}
-
 	if ref.State != access.StatusActive {
 		return app.ErrEventCancelled
 	}
-
-	err = inv.Revoke()
+	err = inv.Accept()
 	if err != nil {
 		return err
 	}
@@ -63,10 +57,12 @@ func (s *RevokeInvitationService) Execute(invID domain.InvitationID) error {
 	}
 
 	acceptedInvs, _ := s.invitations.FindAcceptedByEvent(inv.EventID())
+
 	var participantIDs []domain.UserID
 	for _, a := range acceptedInvs {
 		participantIDs = append(participantIDs, domain.UserID(a.Email()))
 	}
+
 	_ = s.publisher.Publish(inv.EventID(), participantIDs)
 
 	return nil
