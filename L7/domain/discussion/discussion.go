@@ -26,24 +26,30 @@ func NewDiscussion(eventID domain.EventID) *Discussion {
 	}
 }
 
-func (d *Discussion) EventID() domain.EventID {
+func (d Discussion) EventID() domain.EventID {
 	return d.eventID
 }
-func (d *Discussion) Post(msg Message, decision access.Decision) error {
+func (d Discussion) Post(msg Message, decision access.Decision) (Discussion, error) {
 	if !decision.Allow {
-		return ErrAccessDenied
+		return d, ErrAccessDenied
 	}
 	if msg.Text == "" {
-		return ErrEmptyMessage
+		return d, ErrEmptyMessage
 	}
 	if msg.EventID != d.eventID {
-		return ErrMsgNotBelongsEvent
+		return d, ErrMsgNotBelongsEvent
 	}
-	d.messages = append(d.messages, msg)
-	return nil
+	newMessages := make([]Message, len(d.messages)+1)
+	copy(newMessages, d.messages)
+	newMessages[len(d.messages)] = msg
+
+	return Discussion{
+		eventID:  d.eventID,
+		messages: newMessages,
+	}, nil
 }
 
-func (d *Discussion) Read(decision access.Decision) ([]Message, error) {
+func (d Discussion) Read(decision access.Decision) ([]Message, error) {
 	if !decision.Allow {
 		return nil, ErrAccessDenied
 	}

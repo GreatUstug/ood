@@ -20,56 +20,42 @@ func TestDiscussion_Post_Success(t *testing.T) {
 		CreatedAt: time.Now(),
 	}
 
-	allowDecision := access.Decision{Allow: true}
-
-	err := disc.Post(msg, allowDecision)
+	allow := access.Decision{Allow: true}
+	newDisc, err := disc.Post(msg, allow)
 	require.NoError(t, err)
 
-	messages, err := disc.Read(allowDecision)
+	messages, err := newDisc.Read(allow)
 	require.NoError(t, err)
 	assert.Len(t, messages, 1)
 	assert.Equal(t, "Привет!", messages[0].Text)
+
+	oldMessages, _ := disc.Read(allow)
+	assert.Empty(t, oldMessages)
 }
 
 func TestDiscussion_Post_Denied(t *testing.T) {
 	disc := NewDiscussion("event-1")
-	msg := Message{
-		ID:        "msg-1",
-		AuthorID:  "user-1",
-		EventID:   "event-1",
-		Text:      "Привет!",
-		CreatedAt: time.Now(),
-	}
+	msg := Message{ID: "msg-1", AuthorID: "user-1", EventID: "event-1", Text: "hi"}
 
-	denyDecision := access.Decision{Allow: false, Reason: "not accepted"}
-
-	err := disc.Post(msg, denyDecision)
-
+	deny := access.Decision{Allow: false, Reason: "not accepted"}
+	_, err := disc.Post(msg, deny)
 	assert.ErrorIs(t, err, ErrAccessDenied)
 
-	allowDecision := access.Decision{Allow: true}
-	messages, _ := disc.Read(allowDecision)
-	assert.Empty(t, messages, "Сообщение не должно добавляться при отказе в доступе")
+	allow := access.Decision{Allow: true}
+	messages, _ := disc.Read(allow)
+	assert.Empty(t, messages)
 }
 
 func TestDiscussion_Post_WrongEvent(t *testing.T) {
 	disc := NewDiscussion("event-1")
+	msg := Message{ID: "msg-1", AuthorID: "user-1", EventID: "event-2", Text: "hi"}
 
-	msg := Message{
-		ID:        "msg-1",
-		AuthorID:  "user-1",
-		EventID:   "event-2",
-		Text:      "Привет!",
-		CreatedAt: time.Now(),
-	}
-
-	err := disc.Post(msg, access.Decision{Allow: true})
-	assert.Error(t, err, "Нельзя добавить в обсуждение сообщение от другого события")
+	_, err := disc.Post(msg, access.Decision{Allow: true})
+	assert.ErrorIs(t, err, ErrMsgNotBelongsEvent)
 }
 
 func TestDiscussion_Read_Denied(t *testing.T) {
 	disc := NewDiscussion("event-1")
-
 	_, err := disc.Read(access.Decision{Allow: false})
 	assert.ErrorIs(t, err, ErrAccessDenied)
 }
