@@ -1,11 +1,11 @@
-package read
+package DiscusionService
 
 import (
-	"L7/app"
 	"L7/contracts"
 	"L7/domain"
 	"L7/domain/access"
 	"L7/domain/discussion"
+	"L7/services"
 )
 
 type ReadDiscussionService struct {
@@ -44,7 +44,7 @@ func (s *ReadDiscussionService) Execute(eventID domain.EventID) ([]discussion.Me
 
 	decision := s.policy.CanReadDiscussion(ref, inv, currUserID, currEmail)
 	if !decision.Allow {
-		return nil, app.ErrAccessDenied
+		return nil, services.ErrAccessDenied
 	}
 
 	disc, err := s.discussions.FindByEvent(eventID)

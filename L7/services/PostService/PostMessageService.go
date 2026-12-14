@@ -1,11 +1,11 @@
-package post
+package PostService
 
 import (
-	"L7/app"
 	"L7/contracts"
 	"L7/domain"
 	"L7/domain/access"
 	"L7/domain/discussion"
+	"L7/services"
 	"time"
 )
 
@@ -45,7 +45,7 @@ func (s *PostMessageService) Execute(eventID domain.EventID, text string) error 
 
 	decision := s.policy.CanPostMessage(ref, inv, currUserID, currEmail)
 	if !decision.Allow {
-		return app.ErrAccessDenied
+		return services.ErrAccessDenied
 	}
 
 	disc, err := s.discussions.GetOrCreate(eventID)

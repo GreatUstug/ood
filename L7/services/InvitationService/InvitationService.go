@@ -1,69 +1,67 @@
-package revoke
+package InvitationService
 
 import (
-	"L7/app"
 	"L7/contracts"
 	"L7/domain"
 	"L7/domain/access"
+	"L7/services"
 )
 
-type RevokeInvitationService struct {
+type InvitationService struct {
 	events      contracts.EventQueryService
 	identity    contracts.IdentityProvider
 	invitations contracts.InvitationRepo
 	publisher   contracts.ParticipantPublisher
 }
 
-func NewRevokeInvitationService(
+func NewAcceptInvitationService(
 	events contracts.EventQueryService,
 	identity contracts.IdentityProvider,
 	invitations contracts.InvitationRepo,
 	publisher contracts.ParticipantPublisher,
-) *RevokeInvitationService {
-	return &RevokeInvitationService{
+) *InvitationService {
+	return &InvitationService{
 		events:      events,
 		identity:    identity,
 		invitations: invitations,
 		publisher:   publisher,
 	}
 }
-
-func (s *RevokeInvitationService) Execute(invID domain.InvitationID) error {
-	currUserID, _ := s.identity.CurrentUser()
-
+func (s *InvitationService) Execute(invID domain.InvitationID) error {
+	currUserID, currentEmail := s.identity.CurrentUser()
 	inv, err := s.invitations.FindByID(invID)
 	if err != nil {
 		return err
 	}
 	if inv == nil {
-		return app.ErrNotFound
+		return services.ErrNotFound
 	}
-
+	if inv.Email() != currentEmail {
+		return services.ErrForbidden
+	}
 	ref, err := s.events.GetEventRef(inv.EventID())
 	if err != nil {
 		return err
 	}
-	if currUserID != ref.OrganizerID {
-		return app.ErrForbidden
-	}
 	if ref.State != access.StatusActive {
-		return app.ErrEventCancelled
+		return services.ErrEventCancelled
 	}
-
-	newInv, err := inv.Revoke()
+	newInv, err := inv.Accept(currUserID)
 	if err != nil {
 		return err
 	}
 
-	if err := s.invitations.Save(&newInv); err != nil {
+	if err = s.invitations.Save(&newInv); err != nil {
 		return err
 	}
 
 	acceptedInvs, _ := s.invitations.FindAcceptedByEvent(newInv.EventID())
+
 	var participantIDs []domain.UserID
 	for _, a := range acceptedInvs {
 		participantIDs = append(participantIDs, a.AcceptedUserID())
 	}
+
 	_ = s.publisher.Publish(newInv.EventID(), participantIDs)
 
 	return nil

@@ -1,9 +1,9 @@
-package invite
+package GuestService
 
 import (
-	"L7/app"
 	"L7/domain"
 	"L7/domain/access"
+	"L7/services"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -37,7 +37,7 @@ func TestInviteGuestService(t *testing.T) {
 			userEmail:     "other@example.com",
 			targetEmail:   "guest@example.com",
 			eventRef:      activeEvent,
-			expectedError: app.ErrForbidden,
+			expectedError: services.ErrForbidden,
 		},
 		{
 			name:          "Ошибка: событие отменено",
@@ -45,7 +45,7 @@ func TestInviteGuestService(t *testing.T) {
 			userEmail:     organizerEmail,
 			targetEmail:   "guest@example.com",
 			eventRef:      access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusCancelled},
-			expectedError: app.ErrEventCancelled,
+			expectedError: services.ErrEventCancelled,
 		},
 		{
 			name:          "Ошибка: приглашение самого себя",
@@ -53,15 +53,15 @@ func TestInviteGuestService(t *testing.T) {
 			userEmail:     organizerEmail,
 			targetEmail:   organizerEmail,
 			eventRef:      activeEvent,
-			expectedError: app.ErrCannotInviteSelf,
+			expectedError: services.ErrCannotInviteSelf,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			repo := &app.MockInvitationRepo{}
-			identity := &app.MockIdentity{UserID: tt.userID, Email: tt.userEmail}
-			eventQuery := &app.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
+			repo := &services.MockInvitationRepo{}
+			identity := &services.MockIdentity{UserID: tt.userID, Email: tt.userEmail}
+			eventQuery := &services.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
 				"event-1": tt.eventRef,
 			}}
 
@@ -86,9 +86,9 @@ func TestInviteGuest_Idempotent(t *testing.T) {
 	organizerID := domain.UserID("org-1")
 	organizerEmail := "org@example.com"
 
-	repo := &app.MockInvitationRepo{}
-	identity := &app.MockIdentity{UserID: organizerID, Email: organizerEmail}
-	eventQuery := &app.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
+	repo := &services.MockInvitationRepo{}
+	identity := &services.MockIdentity{UserID: organizerID, Email: organizerEmail}
+	eventQuery := &services.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
 		"event-1": {ID: "event-1", OrganizerID: organizerID, State: access.StatusActive},
 	}}
 

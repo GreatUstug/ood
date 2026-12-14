@@ -1,15 +1,15 @@
 package main
 
 import (
-	"L7/app/accept"
-	"L7/app/invite"
-	"L7/app/post"
-	"L7/app/read"
-	"L7/app/revoke"
 	"L7/domain"
 	"L7/domain/access"
 	"L7/infra/memory"
 	"L7/infra/stub"
+	"L7/services/DiscusionService"
+	"L7/services/GuestService"
+	"L7/services/InvitationService"
+	"L7/services/PostService"
+	"L7/services/RevokeService"
 	"fmt"
 )
 
@@ -27,11 +27,11 @@ func main() {
 	eventQuery.AddEvent(access.EventRef{ID: "event-1", OrganizerID: orgID, State: access.StatusActive})
 	eventQuery.AddEvent(access.EventRef{ID: "event-2", OrganizerID: otherOrgID, State: access.StatusActive})
 
-	inviteSvc := invite.NewInviteGuestService(eventQuery, identity, invRepo)
-	acceptSvc := accept.NewAcceptInvitationService(eventQuery, identity, invRepo, publisher)
-	revokeSvc := revoke.NewRevokeInvitationService(eventQuery, identity, invRepo, publisher)
-	postSvc := post.NewPostMessageService(eventQuery, identity, invRepo, discRepo, access.NewGuestAccessPolicy())
-	readSvc := read.NewReadDiscussionService(eventQuery, identity, invRepo, discRepo, access.NewGuestAccessPolicy())
+	inviteSvc := GuestService.NewInviteGuestService(eventQuery, identity, invRepo)
+	acceptSvc := InvitationService.NewAcceptInvitationService(eventQuery, identity, invRepo, publisher)
+	revokeSvc := RevokeService.NewRevokeInvitationService(eventQuery, identity, invRepo, publisher)
+	postSvc := PostService.NewPostMessageService(eventQuery, identity, invRepo, discRepo, access.NewGuestAccessPolicy())
+	readSvc := DiscusionService.NewReadDiscussionService(eventQuery, identity, invRepo, discRepo, access.NewGuestAccessPolicy())
 
 	fmt.Println("=== Начало работы сервиса ===")
 

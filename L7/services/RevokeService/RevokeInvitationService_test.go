@@ -1,10 +1,10 @@
-package revoke
+package RevokeService
 
 import (
-	"L7/app"
 	"L7/domain"
 	"L7/domain/access"
 	"L7/domain/invitation"
+	"L7/services"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -45,7 +45,7 @@ func TestRevokeInvitationService(t *testing.T) {
 				inv := invitation.NewInvitation("inv-1", "event-1", "guest@mail.ru")
 				return &inv
 			},
-			expectedError: app.ErrForbidden,
+			expectedError: services.ErrForbidden,
 			checkStatus:   invitation.StatusPending,
 		},
 		{
@@ -65,14 +65,14 @@ func TestRevokeInvitationService(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			inv := tt.makeInv()
-			repo := &app.MockInvitationRepo{
+			repo := &services.MockInvitationRepo{
 				Items: map[domain.InvitationID]*invitation.Invitation{inv.ID(): inv},
 			}
-			identity := &app.MockIdentity{UserID: tt.currentUserID, Email: "any@mail.ru"}
-			eventQuery := &app.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
+			identity := &services.MockIdentity{UserID: tt.currentUserID, Email: "any@mail.ru"}
+			eventQuery := &services.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
 				"event-1": tt.eventRef,
 			}}
-			publisher := &app.MockPublisher{}
+			publisher := &services.MockPublisher{}
 
 			service := NewRevokeInvitationService(eventQuery, identity, repo, publisher)
 			err := service.Execute("inv-1")

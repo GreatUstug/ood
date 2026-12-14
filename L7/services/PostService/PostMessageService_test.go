@@ -1,11 +1,11 @@
-package post
+package PostService
 
 import (
-	"L7/app"
 	"L7/domain"
 	"L7/domain/access"
 	"L7/domain/discussion"
 	"L7/domain/invitation"
+	"L7/services"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -47,7 +47,7 @@ func TestPostMessageService(t *testing.T) {
 				inv := invitation.NewInvitation("inv-2", "event-1", guestEmail)
 				return &inv
 			},
-			expectedError: app.ErrAccessDenied,
+			expectedError: services.ErrAccessDenied,
 		},
 		{
 			name:      "Отказ: организатор пытается писать в свое обсуждение",
@@ -58,19 +58,19 @@ func TestPostMessageService(t *testing.T) {
 				inv := invitation.NewInvitation("inv-3", "event-1", "org@example.com")
 				return &inv
 			},
-			expectedError: app.ErrAccessDenied,
+			expectedError: services.ErrAccessDenied,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			inv := tt.makeInv()
-			repoInv := &app.MockInvitationRepo{
+			repoInv := &services.MockInvitationRepo{
 				Items: map[domain.InvitationID]*invitation.Invitation{inv.ID(): inv},
 			}
-			repoDisc := &app.MockDiscussionRepo{Items: make(map[domain.EventID]*discussion.Discussion)}
-			identity := &app.MockIdentity{UserID: tt.userID, Email: tt.userEmail}
-			eventQuery := &app.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
+			repoDisc := &services.MockDiscussionRepo{Items: make(map[domain.EventID]*discussion.Discussion)}
+			identity := &services.MockIdentity{UserID: tt.userID, Email: tt.userEmail}
+			eventQuery := &services.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
 				"event-1": tt.eventRef,
 			}}
 			policy := access.NewGuestAccessPolicy()

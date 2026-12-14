@@ -1,67 +1,69 @@
-package accept
+package RevokeService
 
 import (
-	"L7/app"
 	"L7/contracts"
 	"L7/domain"
 	"L7/domain/access"
+	"L7/services"
 )
 
-type InvitationService struct {
+type RevokeInvitationService struct {
 	events      contracts.EventQueryService
 	identity    contracts.IdentityProvider
 	invitations contracts.InvitationRepo
 	publisher   contracts.ParticipantPublisher
 }
 
-func NewAcceptInvitationService(
+func NewRevokeInvitationService(
 	events contracts.EventQueryService,
 	identity contracts.IdentityProvider,
 	invitations contracts.InvitationRepo,
 	publisher contracts.ParticipantPublisher,
-) *InvitationService {
-	return &InvitationService{
+) *RevokeInvitationService {
+	return &RevokeInvitationService{
 		events:      events,
 		identity:    identity,
 		invitations: invitations,
 		publisher:   publisher,
 	}
 }
-func (s *InvitationService) Execute(invID domain.InvitationID) error {
-	currUserID, currentEmail := s.identity.CurrentUser()
+
+func (s *RevokeInvitationService) Execute(invID domain.InvitationID) error {
+	currUserID, _ := s.identity.CurrentUser()
+
 	inv, err := s.invitations.FindByID(invID)
 	if err != nil {
 		return err
 	}
 	if inv == nil {
-		return app.ErrNotFound
+		return services.ErrNotFound
 	}
-	if inv.Email() != currentEmail {
-		return app.ErrForbidden
-	}
+
 	ref, err := s.events.GetEventRef(inv.EventID())
 	if err != nil {
 		return err
 	}
-	if ref.State != access.StatusActive {
-		return app.ErrEventCancelled
+	if currUserID != ref.OrganizerID {
+		return services.ErrForbidden
 	}
-	newInv, err := inv.Accept(currUserID)
+	if ref.State != access.StatusActive {
+		return services.ErrEventCancelled
+	}
+
+	newInv, err := inv.Revoke()
 	if err != nil {
 		return err
 	}
 
-	if err = s.invitations.Save(&newInv); err != nil {
+	if err := s.invitations.Save(&newInv); err != nil {
 		return err
 	}
 
 	acceptedInvs, _ := s.invitations.FindAcceptedByEvent(newInv.EventID())
-
 	var participantIDs []domain.UserID
 	for _, a := range acceptedInvs {
 		participantIDs = append(participantIDs, a.AcceptedUserID())
 	}
-
 	_ = s.publisher.Publish(newInv.EventID(), participantIDs)
 
 	return nil

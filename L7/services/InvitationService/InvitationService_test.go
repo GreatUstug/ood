@@ -1,10 +1,10 @@
-package accept
+package InvitationService
 
 import (
-	"L7/app"
 	"L7/domain"
 	"L7/domain/access"
 	"L7/domain/invitation"
+	"L7/services"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -50,7 +50,7 @@ func TestAcceptInvitationService(t *testing.T) {
 			eventRef:      activeRef,
 			invID:         "inv-1",
 			putInRepo:     true,
-			expectedError: app.ErrForbidden,
+			expectedError: services.ErrForbidden,
 			checkStatus: func(t *testing.T, inv *invitation.Invitation) {
 				assert.Equal(t, invitation.StatusPending, inv.Status())
 			},
@@ -62,7 +62,7 @@ func TestAcceptInvitationService(t *testing.T) {
 			eventRef:      cancelledRef,
 			invID:         "inv-1",
 			putInRepo:     true,
-			expectedError: app.ErrEventCancelled,
+			expectedError: services.ErrEventCancelled,
 			checkStatus: func(t *testing.T, inv *invitation.Invitation) {
 				assert.Equal(t, invitation.StatusPending, inv.Status())
 			},
@@ -74,23 +74,23 @@ func TestAcceptInvitationService(t *testing.T) {
 			eventRef:      activeRef,
 			invID:         "non-existent-id",
 			putInRepo:     false,
-			expectedError: app.ErrNotFound,
+			expectedError: services.ErrNotFound,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			repo := &app.MockInvitationRepo{Items: map[domain.InvitationID]*invitation.Invitation{}}
+			repo := &services.MockInvitationRepo{Items: map[domain.InvitationID]*invitation.Invitation{}}
 			if tt.putInRepo {
 				base := invitation.NewInvitation(tt.invID, "event-1", guestEmail)
 				repo.Items[tt.invID] = &base
 			}
 
-			identity := &app.MockIdentity{UserID: tt.currentUserID, Email: tt.currentEmail}
-			eventQuery := &app.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
+			identity := &services.MockIdentity{UserID: tt.currentUserID, Email: tt.currentEmail}
+			eventQuery := &services.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
 				"event-1": tt.eventRef,
 			}}
-			publisher := &app.MockPublisher{}
+			publisher := &services.MockPublisher{}
 
 			service := NewAcceptInvitationService(eventQuery, identity, repo, publisher)
 			err := service.Execute(tt.invID)

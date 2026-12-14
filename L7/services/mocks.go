@@ -1,4 +1,4 @@
-package app
+package services
 
 import (
 	"L7/domain"

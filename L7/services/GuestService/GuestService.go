@@ -1,11 +1,11 @@
-package invite
+package GuestService
 
 import (
-	"L7/app"
 	"L7/contracts"
 	"L7/domain"
 	"L7/domain/access"
 	"L7/domain/invitation"
+	"L7/services"
 )
 
 type InviteGuestService struct {
@@ -33,13 +33,13 @@ func (s *InviteGuestService) Execute(eventID domain.EventID, email string) (*inv
 		return nil, err
 	}
 	if currentUserID != ref.OrganizerID {
-		return nil, app.ErrForbidden
+		return nil, services.ErrForbidden
 	}
 	if ref.State != access.StatusActive {
-		return nil, app.ErrEventCancelled
+		return nil, services.ErrEventCancelled
 	}
 	if email == currentEmail {
-		return nil, app.ErrCannotInviteSelf
+		return nil, services.ErrCannotInviteSelf
 	}
 	existing, err := s.invitations.FindByEventAndEmail(eventID, email)
 	if err == nil && existing != nil {
