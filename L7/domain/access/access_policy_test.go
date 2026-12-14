@@ -25,19 +25,19 @@ func TestGuestAccessPolicy(t *testing.T) {
 	cancelledEvent := activeEvent
 	cancelledEvent.State = StatusCancelled
 
-	organizerInv := invitation.NewInvitation("inv-1", "event-1", organizerEmail)
-	_ = organizerInv.Accept()
+	baseOrg := invitation.NewInvitation("inv-1", "event-1", organizerEmail)
+	organizerInv, _ := baseOrg.Accept(organizerID)
 
-	acceptedInv := invitation.NewInvitation("inv-1", "event-1", guestEmail)
-	_ = acceptedInv.Accept()
+	baseAcc := invitation.NewInvitation("inv-1", "event-1", guestEmail)
+	acceptedInv, _ := baseAcc.Accept(guestID)
 
 	pendingInv := invitation.NewInvitation("inv-2", "event-1", guestEmail)
 
-	revokedInv := invitation.NewInvitation("inv-3", "event-1", guestEmail)
-	_ = revokedInv.Revoke()
+	baseRev := invitation.NewInvitation("inv-3", "event-1", guestEmail)
+	revokedInv, _ := baseRev.Revoke()
 
-	otherInv := invitation.NewInvitation("inv-4", "event-1", "other@example.com")
-	_ = otherInv.Accept()
+	baseOther := invitation.NewInvitation("inv-4", "event-1", "other@example.com")
+	otherInv, _ := baseOther.Accept(domain.UserID("other-user"))
 
 	policy := NewGuestAccessPolicy()
 
@@ -54,7 +54,7 @@ func TestGuestAccessPolicy(t *testing.T) {
 			name:        "Организатор НЕ может читать обсуждение своего события",
 			action:      "read_discussion",
 			event:       activeEvent,
-			inv:         organizerInv,
+			inv:         &organizerInv,
 			user:        organizerID,
 			email:       organizerEmail,
 			expectAllow: false,
@@ -63,7 +63,7 @@ func TestGuestAccessPolicy(t *testing.T) {
 			name:        "Организатор НЕ может писать в обсуждение",
 			action:      "post_message",
 			event:       activeEvent,
-			inv:         organizerInv,
+			inv:         &organizerInv,
 			user:        organizerID,
 			email:       organizerEmail,
 			expectAllow: false,
@@ -72,7 +72,7 @@ func TestGuestAccessPolicy(t *testing.T) {
 			name:        "Гость с Accepted может читать обсуждение",
 			action:      "read_discussion",
 			event:       activeEvent,
-			inv:         acceptedInv,
+			inv:         &acceptedInv,
 			user:        guestID,
 			email:       guestEmail,
 			expectAllow: true,
@@ -81,7 +81,7 @@ func TestGuestAccessPolicy(t *testing.T) {
 			name:        "Гость с Pending НЕ может читать обсуждение (R1)",
 			action:      "read_discussion",
 			event:       activeEvent,
-			inv:         pendingInv,
+			inv:         &pendingInv,
 			user:        guestID,
 			email:       guestEmail,
 			expectAllow: false,
@@ -90,7 +90,7 @@ func TestGuestAccessPolicy(t *testing.T) {
 			name:        "Гость с Revoked НЕ может писать (R3)",
 			action:      "post_message",
 			event:       activeEvent,
-			inv:         revokedInv,
+			inv:         &revokedInv,
 			user:        guestID,
 			email:       guestEmail,
 			expectAllow: false,
@@ -99,7 +99,7 @@ func TestGuestAccessPolicy(t *testing.T) {
 			name:        "Чужое приглашение НЕ дает доступ (R6)",
 			action:      "read_discussion",
 			event:       activeEvent,
-			inv:         otherInv,
+			inv:         &otherInv,
 			user:        guestID,
 			email:       guestEmail,
 			expectAllow: false,
@@ -108,17 +108,16 @@ func TestGuestAccessPolicy(t *testing.T) {
 			name:        "В отмененном событии нельзя читать обсуждение",
 			action:      "read_discussion",
 			event:       cancelledEvent,
-			inv:         acceptedInv,
+			inv:         &acceptedInv,
 			user:        guestID,
 			email:       guestEmail,
 			expectAllow: false,
 		},
-
 		{
 			name:        "Организатор МОЖЕТ читать свои подарки",
 			action:      "read_gifts",
 			event:       activeEvent,
-			inv:         organizerInv,
+			inv:         &organizerInv,
 			user:        organizerID,
 			email:       organizerEmail,
 			expectAllow: true,
@@ -127,7 +126,7 @@ func TestGuestAccessPolicy(t *testing.T) {
 			name:        "Гость с Accepted МОЖЕТ читать подарки",
 			action:      "read_gifts",
 			event:       activeEvent,
-			inv:         acceptedInv,
+			inv:         &acceptedInv,
 			user:        guestID,
 			email:       guestEmail,
 			expectAllow: true,
@@ -136,7 +135,7 @@ func TestGuestAccessPolicy(t *testing.T) {
 			name:        "Гость с Pending НЕ может читать подарки",
 			action:      "read_gifts",
 			event:       activeEvent,
-			inv:         pendingInv,
+			inv:         &pendingInv,
 			user:        guestID,
 			email:       guestEmail,
 			expectAllow: false,
@@ -146,7 +145,6 @@ func TestGuestAccessPolicy(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			var decision Decision
-
 			switch tt.action {
 			case "read_discussion":
 				decision = policy.CanReadDiscussion(tt.event, tt.inv, tt.user, tt.email)

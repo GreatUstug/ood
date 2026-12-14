@@ -37,7 +37,7 @@ func (i Invitation) Email() string {
 	return i.email
 }
 
-func (i Invitation) AcceptedUserID() domain.UserID { return i.AcceptedUserID() }
+func (i Invitation) AcceptedUserID() domain.UserID { return i.acceptedUserID }
 
 func (i Invitation) Status() domain.InvitationStatus {
 	return i.status

@@ -1,9 +1,11 @@
 package main
 
 import (
+	"L7/app/accept"
 	"L7/app/invite"
 	"L7/app/post"
 	"L7/app/read"
+	"L7/app/revoke"
 	"L7/domain"
 	"L7/domain/access"
 	"L7/infra/memory"
@@ -19,21 +21,20 @@ func main() {
 	discRepo := memory.NewDiscussionRepo()
 
 	orgID := domain.UserID("org-1")
-	eventQuery.AddEvent(access.EventRef{
-		ID:          "event-1",
-		OrganizerID: orgID,
-		State:       access.StatusActive,
-	})
+	otherOrgID := domain.UserID("other-org")
+	guestID := domain.UserID("guest-1")
+
+	eventQuery.AddEvent(access.EventRef{ID: "event-1", OrganizerID: orgID, State: access.StatusActive})
+	eventQuery.AddEvent(access.EventRef{ID: "event-2", OrganizerID: otherOrgID, State: access.StatusActive})
 
 	inviteSvc := invite.NewInviteGuestService(eventQuery, identity, invRepo)
-	acceptSvc := invite.NewAcceptInvitationService(eventQuery, identity, invRepo, publisher)
+	acceptSvc := accept.NewAcceptInvitationService(eventQuery, identity, invRepo, publisher)
+	revokeSvc := revoke.NewRevokeInvitationService(eventQuery, identity, invRepo, publisher)
 	postSvc := post.NewPostMessageService(eventQuery, identity, invRepo, discRepo, access.NewGuestAccessPolicy())
 	readSvc := read.NewReadDiscussionService(eventQuery, identity, invRepo, discRepo, access.NewGuestAccessPolicy())
-	revokeSvc := invite.NewRevokeInvitationService(eventQuery, identity, invRepo, publisher)
 
 	fmt.Println("=== Начало работы сервиса ===")
 
-	// --- Организатор приглашает ---
 	identity.SetCurrUser(orgID, "org@example.com")
 	fmt.Println("\n1. Организатор приглашает гостя...")
 	inv, err := inviteSvc.Execute("event-1", "guest@example.com")
@@ -43,52 +44,78 @@ func main() {
 	}
 	fmt.Printf("Успех! Приглашение: %s (Статус: %v)\n", inv.ID(), inv.Status())
 
-	// --- Гость принимает ---
-	identity.SetCurrUser("guest-1", "guest@example.com")
-	fmt.Println("\n2. Гость принимает приглашение...")
-	err = acceptSvc.Execute(inv.ID())
+	fmt.Println("\n2. Повторное приглашение того же email (R6)...")
+	inv2, err := inviteSvc.Execute("event-1", "guest@example.com")
 	if err != nil {
 		fmt.Printf("Ошибка: %v\n", err)
 		return
 	}
-	fmt.Printf("Успех! Снимок участников в BC2: %v\n", publisher.PublishedSnapshots["event-1"])
+	if inv2.ID() == inv.ID() {
+		fmt.Println("Успех! Возвращено существующее приглашение.")
+	} else {
+		fmt.Println("ОШИБКА! Создано новое приглашение.")
+	}
 
-	// --- Гость пишет ---
-	fmt.Println("\n3. Гость пишет в обсуждение...")
-	err = postSvc.Execute("event-1", "Привет! Я приду на праздник!")
-	if err != nil {
+	identity.SetCurrUser(guestID, "guest@example.com")
+	fmt.Println("\n3. Гость принимает приглашение...")
+	if err := acceptSvc.Execute(inv.ID()); err != nil {
+		fmt.Printf("Ошибка: %v\n", err)
+		return
+	}
+	fmt.Printf("Успех! Снимок участников: %v\n", publisher.PublishedSnapshots["event-1"])
+
+	fmt.Println("\n4. Гость пишет в обсуждение...")
+	if err := postSvc.Execute("event-1", "Привет! Я приду!"); err != nil {
 		fmt.Printf("Ошибка: %v\n", err)
 		return
 	}
 	fmt.Println("Успех! Сообщение добавлено.")
 
-	// --- Организатор пытается читать ---
 	identity.SetCurrUser(orgID, "org@example.com")
-	fmt.Println("\n4. Организатор пытается прочитать обсуждение (ожидаем отказ)...")
-	_, err = readSvc.Execute("event-1")
-	if err != nil {
+	fmt.Println("\n5. Организатор пытается читать (R2)...")
+	if _, err := readSvc.Execute("event-1"); err != nil {
 		fmt.Printf("Ожидаемая ошибка: %v\n", err)
 	} else {
 		fmt.Println("ОШИБКА! Организатор прочитал обсуждение.")
 	}
 
-	// --- Организатор отзывает ---
-	fmt.Println("\n5. Организатор отзывает приглашение...")
-	err = revokeSvc.Execute(inv.ID())
-	if err != nil {
+	fmt.Println("\n6. Организатор пытается писать (R2)...")
+	if err := postSvc.Execute("event-1", "Я тоже хочу!"); err != nil {
+		fmt.Printf("Ожидаемая ошибка: %v\n", err)
+	} else {
+		fmt.Println("ОШИБКА! Организатор написал в обсуждение.")
+	}
+
+	identity.SetCurrUser(guestID, "guest@example.com")
+	fmt.Println("\n7. Гость event-1 читает event-2 по ID (R5)...")
+	if _, err := readSvc.Execute("event-2"); err != nil {
+		fmt.Printf("Ожидаемая ошибка: %v\n", err)
+	} else {
+		fmt.Println("ОШИБКА! Гость прочитал чужое событие.")
+	}
+
+	identity.SetCurrUser(orgID, "org@example.com")
+	fmt.Println("\n8. Организатор отзывает приглашение...")
+	if err := revokeSvc.Execute(inv.ID()); err != nil {
 		fmt.Printf("Ошибка: %v\n", err)
 		return
 	}
 	fmt.Println("Успех! Приглашение отозвано.")
 
-	// --- Гость пытается читать ---
-	identity.SetCurrUser("guest-1", "guest@example.com")
-	fmt.Println("\n6. Гость пытается прочитать после отзыва (ожидаем отказ)...")
-	_, err = readSvc.Execute("event-1")
-	if err != nil {
+	identity.SetCurrUser(guestID, "guest@example.com")
+	fmt.Println("\n9. Гость читает после отзыва (R3)...")
+	if _, err := readSvc.Execute("event-1"); err != nil {
 		fmt.Printf("Ожидаемая ошибка: %v\n", err)
 	} else {
 		fmt.Println("ОШИБКА! Гость прочитал обсуждение после отзыва.")
 	}
+
+	fmt.Println("\n10. Гость пишет после отзыва (R3)...")
+	if err := postSvc.Execute("event-1", "Ещё одно"); err != nil {
+		fmt.Printf("Ожидаемая ошибка: %v\n", err)
+	} else {
+		fmt.Println("ОШИБКА! Гость написал после отзыва.")
+	}
+
 	fmt.Println("\n=== Завершение работы сервиса ===")
 }

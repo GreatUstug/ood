@@ -2,10 +2,9 @@ package invite
 
 import (
 	"L7/app"
-	"testing"
-
 	"L7/domain"
 	"L7/domain/access"
+	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -15,11 +14,7 @@ func TestInviteGuestService(t *testing.T) {
 	organizerID := domain.UserID("user-organizer")
 	organizerEmail := "organizer@example.com"
 
-	activeEvent := access.EventRef{
-		ID:          "event-1",
-		OrganizerID: organizerID,
-		State:       access.StatusActive,
-	}
+	activeEvent := access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusActive}
 
 	tests := []struct {
 		name          string
@@ -30,12 +25,11 @@ func TestInviteGuestService(t *testing.T) {
 		expectedError error
 	}{
 		{
-			name:          "Успешное приглашение гостя",
-			userID:        organizerID,
-			userEmail:     organizerEmail,
-			targetEmail:   "guest@example.com",
-			eventRef:      activeEvent,
-			expectedError: nil,
+			name:        "Успешное приглашение гостя",
+			userID:      organizerID,
+			userEmail:   organizerEmail,
+			targetEmail: "guest@example.com",
+			eventRef:    activeEvent,
 		},
 		{
 			name:          "Ошибка: приглашает не организатор",
@@ -67,10 +61,11 @@ func TestInviteGuestService(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			repo := &app.MockInvitationRepo{}
 			identity := &app.MockIdentity{UserID: tt.userID, Email: tt.userEmail}
-			eventQuery := &app.MockEventQuery{Ref: tt.eventRef}
+			eventQuery := &app.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
+				"event-1": tt.eventRef,
+			}}
 
 			service := NewInviteGuestService(eventQuery, identity, repo)
-
 			inv, err := service.Execute("event-1", tt.targetEmail)
 
 			if tt.expectedError != nil {
@@ -85,4 +80,26 @@ func TestInviteGuestService(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestInviteGuest_Idempotent(t *testing.T) {
+	organizerID := domain.UserID("org-1")
+	organizerEmail := "org@example.com"
+
+	repo := &app.MockInvitationRepo{}
+	identity := &app.MockIdentity{UserID: organizerID, Email: organizerEmail}
+	eventQuery := &app.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
+		"event-1": {ID: "event-1", OrganizerID: organizerID, State: access.StatusActive},
+	}}
+
+	service := NewInviteGuestService(eventQuery, identity, repo)
+
+	inv1, err := service.Execute("event-1", "guest@example.com")
+	require.NoError(t, err)
+
+	inv2, err := service.Execute("event-1", "guest@example.com")
+	require.NoError(t, err)
+
+	assert.Equal(t, inv1.ID(), inv2.ID(), "повторное приглашение возвращает существующее")
+	assert.Len(t, repo.Saved, 1, "дубликат не создаётся")
 }

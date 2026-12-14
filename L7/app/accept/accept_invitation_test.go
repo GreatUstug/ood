@@ -16,12 +16,8 @@ func TestAcceptInvitationService(t *testing.T) {
 	guestEmail := "guest@example.com"
 	organizerID := domain.UserID("org-1")
 
-	inv := invitation.NewInvitation("inv-1", "event-1", guestEmail)
-	repo := &app.MockInvitationRepo{
-		Items: map[domain.InvitationID]*invitation.Invitation{
-			"inv-1": inv,
-		},
-	}
+	activeRef := access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusActive}
+	cancelledRef := access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusCancelled}
 
 	tests := []struct {
 		name          string
@@ -29,6 +25,7 @@ func TestAcceptInvitationService(t *testing.T) {
 		currentEmail  string
 		eventRef      access.EventRef
 		invID         domain.InvitationID
+		putInRepo     bool
 		expectedError error
 		checkStatus   func(t *testing.T, inv *invitation.Invitation)
 		checkPublish  bool
@@ -37,11 +34,12 @@ func TestAcceptInvitationService(t *testing.T) {
 			name:          "Успешное принятие приглашения",
 			currentUserID: guestID,
 			currentEmail:  guestEmail,
-			eventRef:      access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusActive},
+			eventRef:      activeRef,
 			invID:         "inv-1",
-			expectedError: nil,
+			putInRepo:     true,
 			checkStatus: func(t *testing.T, inv *invitation.Invitation) {
 				assert.Equal(t, invitation.StatusAccepted, inv.Status())
+				assert.Equal(t, guestID, inv.AcceptedUserID())
 			},
 			checkPublish: true,
 		},
@@ -49,50 +47,52 @@ func TestAcceptInvitationService(t *testing.T) {
 			name:          "Отказ: чужое приглашение",
 			currentUserID: "other-user",
 			currentEmail:  "other@example.com",
-			eventRef:      access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusActive},
+			eventRef:      activeRef,
 			invID:         "inv-1",
+			putInRepo:     true,
 			expectedError: app.ErrForbidden,
 			checkStatus: func(t *testing.T, inv *invitation.Invitation) {
 				assert.Equal(t, invitation.StatusPending, inv.Status())
 			},
-			checkPublish: false,
 		},
 		{
 			name:          "Отказ: событие отменено",
 			currentUserID: guestID,
 			currentEmail:  guestEmail,
-			eventRef:      access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusCancelled},
+			eventRef:      cancelledRef,
 			invID:         "inv-1",
+			putInRepo:     true,
 			expectedError: app.ErrEventCancelled,
 			checkStatus: func(t *testing.T, inv *invitation.Invitation) {
 				assert.Equal(t, invitation.StatusPending, inv.Status())
 			},
-			checkPublish: false,
 		},
 		{
 			name:          "Отказ: приглашение не найдено",
 			currentUserID: guestID,
 			currentEmail:  guestEmail,
-			eventRef:      access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusActive},
+			eventRef:      activeRef,
 			invID:         "non-existent-id",
+			putInRepo:     false,
 			expectedError: app.ErrNotFound,
-			checkStatus:   nil,
-			checkPublish:  false,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			repo := &app.MockInvitationRepo{Items: map[domain.InvitationID]*invitation.Invitation{}}
+			if tt.putInRepo {
+				base := invitation.NewInvitation(tt.invID, "event-1", guestEmail)
+				repo.Items[tt.invID] = &base
+			}
+
 			identity := &app.MockIdentity{UserID: tt.currentUserID, Email: tt.currentEmail}
-			eventQuery := &app.MockEventQuery{Ref: tt.eventRef}
+			eventQuery := &app.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
+				"event-1": tt.eventRef,
+			}}
 			publisher := &app.MockPublisher{}
 
-			_ = inv.Revoke()
-			inv = invitation.NewInvitation("inv-1", "event-1", guestEmail)
-			repo.Items["inv-1"] = inv
-
 			service := NewAcceptInvitationService(eventQuery, identity, repo, publisher)
-
 			err := service.Execute(tt.invID)
 
 			if tt.expectedError != nil {
@@ -102,13 +102,13 @@ func TestAcceptInvitationService(t *testing.T) {
 				require.NoError(t, err)
 			}
 
-			if tt.checkStatus != nil {
-				tt.checkStatus(t, repo.Items["inv-1"])
+			if tt.checkStatus != nil && repo.Items[tt.invID] != nil {
+				tt.checkStatus(t, repo.Items[tt.invID])
 			}
 
 			if tt.checkPublish {
 				assert.Equal(t, domain.EventID("event-1"), publisher.PublishedEventID)
-				assert.Contains(t, publisher.Participants, domain.UserID(guestEmail))
+				assert.Contains(t, publisher.Participants, guestID)
 			} else {
 				assert.Empty(t, publisher.PublishedEventID)
 			}

@@ -19,31 +19,34 @@ func TestReadDiscussionService(t *testing.T) {
 
 	activeEvent := access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusActive}
 
-	acceptedInv := invitation.NewInvitation("inv-1", "event-1", guestEmail)
-	_ = acceptedInv.Accept()
-
 	tests := []struct {
 		name          string
 		userID        domain.UserID
 		userEmail     string
 		eventRef      access.EventRef
-		inv           *invitation.Invitation
+		makeInv       func() *invitation.Invitation
 		expectedError error
 	}{
 		{
-			name:          "Успешное чтение обсуждения",
-			userID:        guestID,
-			userEmail:     guestEmail,
-			eventRef:      activeEvent,
-			inv:           acceptedInv,
-			expectedError: nil,
+			name:      "Успешное чтение обсуждения",
+			userID:    guestID,
+			userEmail: guestEmail,
+			eventRef:  activeEvent,
+			makeInv: func() *invitation.Invitation {
+				base := invitation.NewInvitation("inv-1", "event-1", guestEmail)
+				acc, _ := base.Accept(guestID)
+				return &acc
+			},
 		},
 		{
-			name:          "Отказ: гость не принял приглашение",
-			userID:        guestID,
-			userEmail:     guestEmail,
-			eventRef:      activeEvent,
-			inv:           invitation.NewInvitation("inv-2", "event-1", guestEmail),
+			name:      "Отказ: гость не принял приглашение",
+			userID:    guestID,
+			userEmail: guestEmail,
+			eventRef:  activeEvent,
+			makeInv: func() *invitation.Invitation {
+				inv := invitation.NewInvitation("inv-2", "event-1", guestEmail)
+				return &inv
+			},
 			expectedError: app.ErrAccessDenied,
 		},
 		{
@@ -51,37 +54,36 @@ func TestReadDiscussionService(t *testing.T) {
 			userID:        organizerID,
 			userEmail:     "org@example.com",
 			eventRef:      activeEvent,
-			inv:           nil,
+			makeInv:       func() *invitation.Invitation { return nil },
 			expectedError: app.ErrAccessDenied,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			disc := discussion.NewDiscussion("event-1")
-			_ = disc.Post(discussion.Message{
+			baseDisc := discussion.NewDiscussion("event-1")
+			disc, _ := baseDisc.Post(discussion.Message{
 				ID: "msg-1", AuthorID: guestID, EventID: "event-1", Text: "Привет!",
 			}, access.Decision{Allow: true})
 
 			repoInv := &app.MockInvitationRepo{
 				Items: map[domain.InvitationID]*invitation.Invitation{},
 			}
-			if tt.inv != nil {
-				repoInv.Items[tt.inv.ID()] = tt.inv
+			if inv := tt.makeInv(); inv != nil {
+				repoInv.Items[inv.ID()] = inv
 			}
 
 			repoDisc := &app.MockDiscussionRepo{
-				Items: map[domain.EventID]*discussion.Discussion{
-					"event-1": disc,
-				},
+				Items: map[domain.EventID]*discussion.Discussion{"event-1": &disc},
 			}
 
 			identity := &app.MockIdentity{UserID: tt.userID, Email: tt.userEmail}
-			eventQuery := &app.MockEventQuery{Ref: tt.eventRef}
+			eventQuery := &app.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
+				"event-1": tt.eventRef,
+			}}
 			policy := access.NewGuestAccessPolicy()
 
 			service := NewReadDiscussionService(eventQuery, identity, repoInv, repoDisc, policy)
-
 			messages, err := service.Execute("event-1")
 
 			if tt.expectedError != nil {
@@ -95,4 +97,51 @@ func TestReadDiscussionService(t *testing.T) {
 			}
 		})
 	}
+}
+
+// R5: гость одного события не видит обсуждение другого по известному ID.
+func TestReadDiscussion_AnotherEvent_Denied(t *testing.T) {
+	guestID := domain.UserID("guest-1")
+	guestEmail := "guest@example.com"
+	org1 := domain.UserID("org-1")
+	org2 := domain.UserID("org-2")
+
+	baseInv := invitation.NewInvitation("inv-1", "event-1", guestEmail)
+	acceptedInv, _ := baseInv.Accept(guestID)
+
+	baseDisc1 := discussion.NewDiscussion("event-1")
+	disc1, _ := baseDisc1.Post(discussion.Message{
+		ID: "m1", AuthorID: guestID, EventID: "event-1", Text: "event 1",
+	}, access.Decision{Allow: true})
+
+	baseDisc2 := discussion.NewDiscussion("event-2")
+	disc2, _ := baseDisc2.Post(discussion.Message{
+		ID: "m2", AuthorID: org2, EventID: "event-2", Text: "event 2 secret",
+	}, access.Decision{Allow: true})
+
+	repoInv := &app.MockInvitationRepo{
+		Items: map[domain.InvitationID]*invitation.Invitation{acceptedInv.ID(): &acceptedInv},
+	}
+	repoDisc := &app.MockDiscussionRepo{
+		Items: map[domain.EventID]*discussion.Discussion{
+			"event-1": &disc1,
+			"event-2": &disc2,
+		},
+	}
+	identity := &app.MockIdentity{UserID: guestID, Email: guestEmail}
+	eventQuery := &app.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
+		"event-1": {ID: "event-1", OrganizerID: org1, State: access.StatusActive},
+		"event-2": {ID: "event-2", OrganizerID: org2, State: access.StatusActive},
+	}}
+	policy := access.NewGuestAccessPolicy()
+
+	service := NewReadDiscussionService(eventQuery, identity, repoInv, repoDisc, policy)
+
+	msgs1, err := service.Execute("event-1")
+	require.NoError(t, err)
+	assert.Len(t, msgs1, 1)
+
+	msgs2, err := service.Execute("event-2")
+	assert.ErrorIs(t, err, app.ErrAccessDenied)
+	assert.Nil(t, msgs2)
 }

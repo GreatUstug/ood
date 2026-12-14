@@ -19,57 +19,63 @@ func TestPostMessageService(t *testing.T) {
 
 	activeEvent := access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusActive}
 
-	acceptedInv := invitation.NewInvitation("inv-1", "event-1", guestEmail)
-	_ = acceptedInv.Accept()
-
 	tests := []struct {
 		name          string
 		userID        domain.UserID
 		userEmail     string
 		eventRef      access.EventRef
-		inv           *invitation.Invitation
+		makeInv       func() *invitation.Invitation
 		expectedError error
 	}{
 		{
-			name:          "Успешное написание сообщения",
-			userID:        guestID,
-			userEmail:     guestEmail,
-			eventRef:      activeEvent,
-			inv:           acceptedInv,
-			expectedError: nil,
+			name:      "Успешное написание сообщения",
+			userID:    guestID,
+			userEmail: guestEmail,
+			eventRef:  activeEvent,
+			makeInv: func() *invitation.Invitation {
+				base := invitation.NewInvitation("inv-1", "event-1", guestEmail)
+				acc, _ := base.Accept(guestID)
+				return &acc
+			},
 		},
 		{
-			name:          "Отказ: гость не принял приглашение (Pending)",
-			userID:        guestID,
-			userEmail:     guestEmail,
-			eventRef:      activeEvent,
-			inv:           invitation.NewInvitation("inv-2", "event-1", guestEmail),
+			name:      "Отказ: гость не принял приглашение (Pending)",
+			userID:    guestID,
+			userEmail: guestEmail,
+			eventRef:  activeEvent,
+			makeInv: func() *invitation.Invitation {
+				inv := invitation.NewInvitation("inv-2", "event-1", guestEmail)
+				return &inv
+			},
 			expectedError: app.ErrAccessDenied,
 		},
 		{
-			name:          "Отказ: организатор пытается писать в свое обсуждение",
-			userID:        organizerID,
-			userEmail:     "org@example.com",
-			eventRef:      activeEvent,
-			inv:           invitation.NewInvitation("inv-3", "event-1", "org@example.com"), // даже если приглашение есть
+			name:      "Отказ: организатор пытается писать в свое обсуждение",
+			userID:    organizerID,
+			userEmail: "org@example.com",
+			eventRef:  activeEvent,
+			makeInv: func() *invitation.Invitation {
+				inv := invitation.NewInvitation("inv-3", "event-1", "org@example.com")
+				return &inv
+			},
 			expectedError: app.ErrAccessDenied,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			inv := tt.makeInv()
 			repoInv := &app.MockInvitationRepo{
-				Items: map[domain.InvitationID]*invitation.Invitation{
-					tt.inv.ID(): tt.inv,
-				},
+				Items: map[domain.InvitationID]*invitation.Invitation{inv.ID(): inv},
 			}
 			repoDisc := &app.MockDiscussionRepo{Items: make(map[domain.EventID]*discussion.Discussion)}
 			identity := &app.MockIdentity{UserID: tt.userID, Email: tt.userEmail}
-			eventQuery := &app.MockEventQuery{Ref: tt.eventRef}
+			eventQuery := &app.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
+				"event-1": tt.eventRef,
+			}}
 			policy := access.NewGuestAccessPolicy()
 
 			service := NewPostMessageService(eventQuery, identity, repoInv, repoDisc, policy)
-
 			err := service.Execute("event-1", "Привет!")
 
 			if tt.expectedError != nil {

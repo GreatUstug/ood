@@ -21,7 +21,7 @@ func TestRevokeInvitationService(t *testing.T) {
 		name          string
 		currentUserID domain.UserID
 		eventRef      access.EventRef
-		inv           *invitation.Invitation
+		makeInv       func() *invitation.Invitation
 		expectedError error
 		checkStatus   domain.InvitationStatus
 		checkPublish  bool
@@ -30,48 +30,51 @@ func TestRevokeInvitationService(t *testing.T) {
 			name:          "Успешный отзыв организатором",
 			currentUserID: organizerID,
 			eventRef:      activeEvent,
-			inv:           invitation.NewInvitation("inv-1", "event-1", "guest@mail.ru"),
-			expectedError: nil,
-			checkStatus:   invitation.StatusRevoked,
-			checkPublish:  true,
+			makeInv: func() *invitation.Invitation {
+				inv := invitation.NewInvitation("inv-1", "event-1", "guest@mail.ru")
+				return &inv
+			},
+			checkStatus:  invitation.StatusRevoked,
+			checkPublish: true,
 		},
 		{
 			name:          "Отказ: отзывает не организатор",
 			currentUserID: otherUserID,
 			eventRef:      activeEvent,
-			inv:           invitation.NewInvitation("inv-1", "event-1", "guest@mail.ru"),
+			makeInv: func() *invitation.Invitation {
+				inv := invitation.NewInvitation("inv-1", "event-1", "guest@mail.ru")
+				return &inv
+			},
 			expectedError: app.ErrForbidden,
 			checkStatus:   invitation.StatusPending,
-			checkPublish:  false,
 		},
 		{
 			name:          "Отказ: отзыв уже отозванного",
 			currentUserID: organizerID,
 			eventRef:      activeEvent,
-			inv: func() *invitation.Invitation {
-				i := invitation.NewInvitation("inv-1", "event-1", "guest@mail.ru")
-				_ = i.Revoke()
-				return i
-			}(),
+			makeInv: func() *invitation.Invitation {
+				base := invitation.NewInvitation("inv-1", "event-1", "guest@mail.ru")
+				revoked, _ := base.Revoke()
+				return &revoked
+			},
 			expectedError: invitation.ErrAlreadyRevoked,
 			checkStatus:   invitation.StatusRevoked,
-			checkPublish:  false,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			inv := tt.makeInv()
 			repo := &app.MockInvitationRepo{
-				Items: map[domain.InvitationID]*invitation.Invitation{
-					tt.inv.ID(): tt.inv,
-				},
+				Items: map[domain.InvitationID]*invitation.Invitation{inv.ID(): inv},
 			}
 			identity := &app.MockIdentity{UserID: tt.currentUserID, Email: "any@mail.ru"}
-			eventQuery := &app.MockEventQuery{Ref: tt.eventRef}
+			eventQuery := &app.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
+				"event-1": tt.eventRef,
+			}}
 			publisher := &app.MockPublisher{}
 
 			service := NewRevokeInvitationService(eventQuery, identity, repo, publisher)
-
 			err := service.Execute("inv-1")
 
 			if tt.expectedError != nil {

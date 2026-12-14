@@ -43,11 +43,9 @@ func (s *RevokeInvitationService) Execute(invID domain.InvitationID) error {
 	if err != nil {
 		return err
 	}
-
 	if currUserID != ref.OrganizerID {
 		return app.ErrForbidden
 	}
-
 	if ref.State != access.StatusActive {
 		return app.ErrEventCancelled
 	}
@@ -57,15 +55,14 @@ func (s *RevokeInvitationService) Execute(invID domain.InvitationID) error {
 		return err
 	}
 
-	err = s.invitations.Save(inv)
-	if err != nil {
+	if err := s.invitations.Save(&newInv); err != nil {
 		return err
 	}
 
 	acceptedInvs, _ := s.invitations.FindAcceptedByEvent(newInv.EventID())
 	var participantIDs []domain.UserID
 	for _, a := range acceptedInvs {
-		participantIDs = append(participantIDs, domain.UserID(a.Email()))
+		participantIDs = append(participantIDs, a.AcceptedUserID())
 	}
 	_ = s.publisher.Publish(newInv.EventID(), participantIDs)
 
