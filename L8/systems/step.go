@@ -2,7 +2,7 @@ package systems
 
 import (
 	"L8/model"
-	energy_system "L8/systems/energy-system"
+	energy_system "L8/systems/energy-control-system"
 )
 
 func Step(s *model.Simulation, dt float64) {

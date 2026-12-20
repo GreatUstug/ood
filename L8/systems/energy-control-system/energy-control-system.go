@@ -1,4 +1,4 @@
-package energy_system
+package energy_control_system
 
 import (
 	"L8/ecs"
