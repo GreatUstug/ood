@@ -1,7 +1,7 @@
 package model
 
 type Position struct{ X, Y float64 }
-type Energy struct{ Curr, Max float64 }
+type Energy struct{ Current, Max float64 }
 type Movement struct {
 	Speed          float64
 	EnergyPerMeter float64
