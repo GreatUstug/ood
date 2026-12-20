@@ -5,6 +5,7 @@ import (
 	"L7/domain/invitation"
 )
 
+// State - переименовать
 type EventRef struct {
 	ID          domain.EventID
 	OrganizerID domain.UserID

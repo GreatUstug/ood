@@ -6,6 +6,7 @@ import (
 	"time"
 )
 
+// incapsule fields of struct
 type Message struct {
 	ID        string
 	AuthorID  domain.UserID
@@ -14,6 +15,7 @@ type Message struct {
 	CreatedAt time.Time
 }
 
+// todo: вариация ввиде обсуждения
 type Discussion struct {
 	eventID  domain.EventID
 	messages []Message
@@ -29,6 +31,8 @@ func NewDiscussion(eventID domain.EventID) Discussion {
 func (d Discussion) EventID() domain.EventID {
 	return d.eventID
 }
+
+// убрать копирование
 func (d Discussion) Post(msg Message, decision access.Decision) (Discussion, error) {
 	if !decision.Allow {
 		return d, ErrAccessDenied
@@ -49,6 +53,7 @@ func (d Discussion) Post(msg Message, decision access.Decision) (Discussion, err
 	}, nil
 }
 
+// доступ к рид ограничить
 func (d Discussion) Read(decision access.Decision) ([]Message, error) {
 	if !decision.Allow {
 		return nil, ErrAccessDenied

@@ -28,6 +28,9 @@ func NewRevokeInvitationService(
 	}
 }
 
+// Разобраться. Можно ли прийти на отмененное мероприятие
+// Разобраться с пользователями
+// Именование отработать
 func (s *RevokeInvitationService) Execute(invID domain.InvitationID) error {
 	currUserID, _ := s.identity.CurrentUser()
 
@@ -64,7 +67,5 @@ func (s *RevokeInvitationService) Execute(invID domain.InvitationID) error {
 	for _, a := range acceptedInvs {
 		participantIDs = append(participantIDs, a.AcceptedUserID())
 	}
-	_ = s.publisher.Publish(newInv.EventID(), participantIDs)
-
-	return nil
+	return s.publisher.Publish(newInv.EventID(), participantIDs)
 }
