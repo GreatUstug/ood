@@ -1,0 +1,484 @@
+<mxfile host="Electron">
+  <diagram name="Страница-1" id="EFPC5nJrp-VRzheTqd3D">
+    <mxGraphModel dx="1341" dy="804" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <UserObject label="" mermaidData="{&#xa;  &quot;data&quot;: &quot;classDiagram\n    direction TB\n\n    %% ===== PORTS =====\n    class InvitationRepo {\n        &lt;&lt;interface&gt;&gt;\n    }\n    class DiscussionRepo {\n        &lt;&lt;interface&gt;&gt;\n    }\n    class EventQueryService {\n        &lt;&lt;interface&gt;&gt;\n    }\n    class IdentityProvider {\n        &lt;&lt;interface&gt;&gt;\n    }\n    class ParticipantPublisher {\n        &lt;&lt;interface&gt;&gt;\n    }\n\n    %% ===== APPLICATION =====\n    class InviteGuestService\n    class AcceptInvitationService\n    class RevokeInvitationService\n    class PostMessageService\n    class ReadDiscussionService\n\n    %% ===== DOMAIN =====\n    class Invitation {\n        &lt;&lt;Aggregate Root&gt;&gt;\n        +Accept(userID)\n        +Revoke()\n    }\n    class Discussion {\n        &lt;&lt;Aggregate Root&gt;&gt;\n        +Post(msg, decision)\n        +Read(decision)\n    }\n    class Message {\n        &lt;&lt;Entity&gt;&gt;\n    }\n    class GuestAccessPolicy {\n        &lt;&lt;Domain Service&gt;&gt;\n        +CanReadDiscussion()\n        +CanPostMessage()\n    }\n    class EventRef {\n        &lt;&lt;Value Object&gt;&gt;\n    }\n    class Decision {\n        &lt;&lt;Value Object&gt;&gt;\n        +Allow: bool\n        +Reason: string\n    }\n    class InvitationStatus {\n        &lt;&lt;Value Object&gt;&gt;\n    }\n\n    %% ===== ADAPTERS =====\n    class InvitationRepoMemory {\n        &lt;&lt;Adapter&gt;&gt;\n    }\n    class DiscussionRepoMemory {\n        &lt;&lt;Adapter&gt;&gt;\n    }\n    class EventQueryStub {\n        &lt;&lt;Adapter&gt;&gt;\n    }\n    class IdentityStub {\n        &lt;&lt;Adapter&gt;&gt;\n    }\n    class ParticipantPublisherStub {\n        &lt;&lt;Adapter&gt;&gt;\n    }\n\n    %% Application → Ports\n    InviteGuestService --&gt; InvitationRepo\n    InviteGuestService --&gt; EventQueryService\n    InviteGuestService --&gt; IdentityProvider\n    AcceptInvitationService --&gt; InvitationRepo\n    AcceptInvitationService --&gt; ParticipantPublisher\n    RevokeInvitationService --&gt; InvitationRepo\n    RevokeInvitationService --&gt; ParticipantPublisher\n    PostMessageService --&gt; DiscussionRepo\n    PostMessageService --&gt; GuestAccessPolicy\n    ReadDiscussionService --&gt; DiscussionRepo\n    ReadDiscussionService --&gt; GuestAccessPolicy\n\n    %% Domain: policy вычисляет Decision\n    GuestAccessPolicy --&gt; Invitation : использует статус\n    GuestAccessPolicy --&gt; EventRef : использует состояние\n    GuestAccessPolicy ..&gt; Decision : вычисляет\n\n    %% Domain: агрегаты используют Decision как параметр\n    Discussion ..&gt; Decision : принимает как параметр\n    Invitation --&gt; InvitationStatus\n    Discussion o-- Message\n\n    %% Adapters implement Ports\n    InvitationRepoMemory ..|&gt; InvitationRepo\n    DiscussionRepoMemory ..|&gt; DiscussionRepo\n    EventQueryStub ..|&gt; EventQueryService\n    IdentityStub ..|&gt; IdentityProvider\n    ParticipantPublisherStub ..|&gt; ParticipantPublisher&quot;,&#xa;  &quot;config&quot;: null,&#xa;  &quot;version&quot;: &quot;12&quot;&#xa;}" id="NS3fPLnv8EEDMZWFCyFw-224">
+          <mxCell connectable="0" parent="1" style="group;transparentBounds=1;editIcon=1;lockedGroup=0;groupPadding=10;" vertex="1">
+            <mxGeometry as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;b&gt;InvitationRepo&lt;/b&gt;" mermaidId="n:InvitationRepo" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#FDF4FF;whiteSpace=wrap;spacingTop=24;fillColor=#FDF4FF;strokeColor=#E879F9;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;InvitationRepo&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-225">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#FDF4FF;whiteSpace=wrap;spacingTop=24;fillColor=#FDF4FF;strokeColor=#E879F9;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="66" width="108" x="944" y="572" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-226" parent="NS3fPLnv8EEDMZWFCyFw-225" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="«interface»" vertex="1">
+          <mxGeometry height="24" width="108" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-227" parent="NS3fPLnv8EEDMZWFCyFw-225" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="108" y="36" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;DiscussionRepo&lt;/b&gt;" mermaidId="n:DiscussionRepo" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#F0FDFA;whiteSpace=wrap;spacingTop=24;fillColor=#F0FDFA;strokeColor=#2DD4BF;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;DiscussionRepo&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-228">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#F0FDFA;whiteSpace=wrap;spacingTop=24;fillColor=#F0FDFA;strokeColor=#2DD4BF;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="66" width="115" x="1559" y="572" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-229" parent="NS3fPLnv8EEDMZWFCyFw-228" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="«interface»" vertex="1">
+          <mxGeometry height="24" width="115" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-230" parent="NS3fPLnv8EEDMZWFCyFw-228" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="115" y="36" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;EventQueryService&lt;/b&gt;" mermaidId="n:EventQueryService" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#FFF7ED;whiteSpace=wrap;spacingTop=24;fillColor=#FFF7ED;strokeColor=#FB923C;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;EventQueryService&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-231">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#FFF7ED;whiteSpace=wrap;spacingTop=24;fillColor=#FFF7ED;strokeColor=#FB923C;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="66" width="134" x="231" y="572" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-232" parent="NS3fPLnv8EEDMZWFCyFw-231" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="«interface»" vertex="1">
+          <mxGeometry height="24" width="134" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-233" parent="NS3fPLnv8EEDMZWFCyFw-231" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="134" y="36" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;IdentityProvider&lt;/b&gt;" mermaidId="n:IdentityProvider" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#ECFEFF;whiteSpace=wrap;spacingTop=24;fillColor=#ECFEFF;strokeColor=#22D3EE;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;IdentityProvider&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-234">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#ECFEFF;whiteSpace=wrap;spacingTop=24;fillColor=#ECFEFF;strokeColor=#22D3EE;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="66" width="116" x="35" y="572" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-235" parent="NS3fPLnv8EEDMZWFCyFw-234" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="«interface»" vertex="1">
+          <mxGeometry height="24" width="116" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-236" parent="NS3fPLnv8EEDMZWFCyFw-234" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="116" y="36" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;ParticipantPublisher&lt;/b&gt;" mermaidId="n:ParticipantPublisher" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#F0FDF4;whiteSpace=wrap;spacingTop=24;fillColor=#F0FDF4;strokeColor=#4ADE80;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;ParticipantPublisher&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-237">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#F0FDF4;whiteSpace=wrap;spacingTop=24;fillColor=#F0FDF4;strokeColor=#4ADE80;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="66" width="138" x="689" y="572" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-238" parent="NS3fPLnv8EEDMZWFCyFw-237" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="«interface»" vertex="1">
+          <mxGeometry height="24" width="138" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-239" parent="NS3fPLnv8EEDMZWFCyFw-237" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="138" y="36" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;InviteGuestService&lt;/b&gt;" mermaidId="n:InviteGuestService" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=45;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#F5F3FF;whiteSpace=wrap;fillColor=#F5F3FF;strokeColor=#A78BFA;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;InviteGuestService&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-240">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=45;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#F5F3FF;whiteSpace=wrap;fillColor=#F5F3FF;strokeColor=#A78BFA;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="81" width="131" x="329" y="411" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-241" parent="NS3fPLnv8EEDMZWFCyFw-240" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="131" y="51" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;AcceptInvitationService&lt;/b&gt;" mermaidId="n:AcceptInvitationService" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=45;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#FEF2F2;whiteSpace=wrap;fillColor=#FEF2F2;strokeColor=#F87171;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;AcceptInvitationService&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-242">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=45;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#FEF2F2;whiteSpace=wrap;fillColor=#FEF2F2;strokeColor=#F87171;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="81" width="160" x="703" y="411" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-243" parent="NS3fPLnv8EEDMZWFCyFw-242" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="160" y="51" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;RevokeInvitationService&lt;/b&gt;" mermaidId="n:RevokeInvitationService" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=45;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#FEFCE8;whiteSpace=wrap;fillColor=#FEFCE8;strokeColor=#FACC15;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;RevokeInvitationService&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-244">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=45;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#FEFCE8;whiteSpace=wrap;fillColor=#FEFCE8;strokeColor=#FACC15;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="81" width="163" x="903" y="411" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-245" parent="NS3fPLnv8EEDMZWFCyFw-244" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="163" y="51" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;PostMessageService&lt;/b&gt;" mermaidId="n:PostMessageService" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=45;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#EEF2FF;whiteSpace=wrap;fillColor=#EEF2FF;strokeColor=#818CF8;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;PostMessageService&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-246">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=45;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#EEF2FF;whiteSpace=wrap;fillColor=#EEF2FF;strokeColor=#818CF8;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="81" width="139" x="1302" y="411" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-247" parent="NS3fPLnv8EEDMZWFCyFw-246" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="139" y="51" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;ReadDiscussionService&lt;/b&gt;" mermaidId="n:ReadDiscussionService" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=45;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#F7FEE7;whiteSpace=wrap;fillColor=#F7FEE7;strokeColor=#A3E635;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;ReadDiscussionService&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-248">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=45;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#F7FEE7;whiteSpace=wrap;fillColor=#F7FEE7;strokeColor=#A3E635;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="81" width="156" x="1482" y="411" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-249" parent="NS3fPLnv8EEDMZWFCyFw-248" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="156" y="51" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;Invitation&lt;/b&gt;" mermaidId="n:Invitation" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#F0F9FF;whiteSpace=wrap;spacingTop=24;fillColor=#F0F9FF;strokeColor=#38BDF8;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;Invitation&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-250">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#F0F9FF;whiteSpace=wrap;spacingTop=24;fillColor=#F0F9FF;strokeColor=#38BDF8;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="114" width="171" x="1359" y="900" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-251" parent="NS3fPLnv8EEDMZWFCyFw-250" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="«Aggregate Root»" vertex="1">
+          <mxGeometry height="24" width="171" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-252" parent="NS3fPLnv8EEDMZWFCyFw-250" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="171" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-253" parent="NS3fPLnv8EEDMZWFCyFw-250" style="text;fontSize=14;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="+Accept(userID)" vertex="1">
+          <mxGeometry height="21" width="171" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-254" parent="NS3fPLnv8EEDMZWFCyFw-250" style="text;fontSize=14;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="+Revoke()" vertex="1">
+          <mxGeometry height="21" width="171" y="81" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;Discussion&lt;/b&gt;" mermaidId="n:Discussion" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#FFF1F2;whiteSpace=wrap;spacingTop=24;fillColor=#FFF1F2;strokeColor=#FB7185;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;Discussion&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-255">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#FFF1F2;whiteSpace=wrap;spacingTop=24;fillColor=#FFF1F2;strokeColor=#FB7185;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="114" width="194" x="405" y="572" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-256" parent="NS3fPLnv8EEDMZWFCyFw-255" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="«Aggregate Root»" vertex="1">
+          <mxGeometry height="24" width="194" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-257" parent="NS3fPLnv8EEDMZWFCyFw-255" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="194" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-258" parent="NS3fPLnv8EEDMZWFCyFw-255" style="text;fontSize=14;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="+Post(msg, decision)" vertex="1">
+          <mxGeometry height="21" width="194" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-259" parent="NS3fPLnv8EEDMZWFCyFw-255" style="text;fontSize=14;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="+Read(decision)" vertex="1">
+          <mxGeometry height="21" width="194" y="81" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;Message&lt;/b&gt;" mermaidId="n:Message" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#FDF4FF;whiteSpace=wrap;spacingTop=24;fillColor=#FDF4FF;strokeColor=#E879F9;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;Message&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-260">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#FDF4FF;whiteSpace=wrap;spacingTop=24;fillColor=#FDF4FF;strokeColor=#E879F9;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="66" width="73" x="396" y="768" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-261" parent="NS3fPLnv8EEDMZWFCyFw-260" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="«Entity»" vertex="1">
+          <mxGeometry height="24" width="73" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-262" parent="NS3fPLnv8EEDMZWFCyFw-260" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="73" y="36" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;GuestAccessPolicy&lt;/b&gt;" mermaidId="n:GuestAccessPolicy" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#F0FDFA;whiteSpace=wrap;spacingTop=24;fillColor=#F0FDFA;strokeColor=#2DD4BF;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;GuestAccessPolicy&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-263">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#F0FDFA;whiteSpace=wrap;spacingTop=24;fillColor=#F0FDFA;strokeColor=#2DD4BF;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="114" width="208" x="1311" y="572" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-264" parent="NS3fPLnv8EEDMZWFCyFw-263" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="«Domain Service»" vertex="1">
+          <mxGeometry height="24" width="208" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-265" parent="NS3fPLnv8EEDMZWFCyFw-263" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="208" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-266" parent="NS3fPLnv8EEDMZWFCyFw-263" style="text;fontSize=14;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="+CanReadDiscussion()" vertex="1">
+          <mxGeometry height="21" width="208" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-267" parent="NS3fPLnv8EEDMZWFCyFw-263" style="text;fontSize=14;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="+CanPostMessage()" vertex="1">
+          <mxGeometry height="21" width="208" y="81" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;EventRef&lt;/b&gt;" mermaidId="n:EventRef" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#FFF7ED;whiteSpace=wrap;spacingTop=24;fillColor=#FFF7ED;strokeColor=#FB923C;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;EventRef&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-268">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#FFF7ED;whiteSpace=wrap;spacingTop=24;fillColor=#FFF7ED;strokeColor=#FB923C;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="66" width="111" x="1569" y="910" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-269" parent="NS3fPLnv8EEDMZWFCyFw-268" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="«Value Object»" vertex="1">
+          <mxGeometry height="24" width="111" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-270" parent="NS3fPLnv8EEDMZWFCyFw-268" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="111" y="36" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;Decision&lt;/b&gt;" mermaidId="n:Decision" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#ECFEFF;whiteSpace=wrap;spacingTop=24;fillColor=#ECFEFF;strokeColor=#22D3EE;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;Decision&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-271">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#ECFEFF;whiteSpace=wrap;spacingTop=24;fillColor=#ECFEFF;strokeColor=#22D3EE;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="114" width="156" x="742" y="910" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-272" parent="NS3fPLnv8EEDMZWFCyFw-271" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="«Value Object»" vertex="1">
+          <mxGeometry height="24" width="156" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-273" parent="NS3fPLnv8EEDMZWFCyFw-271" style="text;fontSize=14;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="+Allow: bool" vertex="1">
+          <mxGeometry height="21" width="156" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-274" parent="NS3fPLnv8EEDMZWFCyFw-271" style="text;fontSize=14;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="+Reason: string" vertex="1">
+          <mxGeometry height="21" width="156" y="57" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-275" parent="NS3fPLnv8EEDMZWFCyFw-271" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="156" y="78" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;InvitationStatus&lt;/b&gt;" mermaidId="n:InvitationStatus" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#F0FDF4;whiteSpace=wrap;spacingTop=24;fillColor=#F0FDF4;strokeColor=#4ADE80;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;InvitationStatus&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-276">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#F0FDF4;whiteSpace=wrap;spacingTop=24;fillColor=#F0FDF4;strokeColor=#4ADE80;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="66" width="113" x="1388" y="1106" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-277" parent="NS3fPLnv8EEDMZWFCyFw-276" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="«Value Object»" vertex="1">
+          <mxGeometry height="24" width="113" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-278" parent="NS3fPLnv8EEDMZWFCyFw-276" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="113" y="36" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;InvitationRepoMemory&lt;/b&gt;" mermaidId="n:InvitationRepoMemory" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#F5F3FF;whiteSpace=wrap;spacingTop=24;fillColor=#F5F3FF;strokeColor=#A78BFA;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;InvitationRepoMemory&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-279">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#F5F3FF;whiteSpace=wrap;spacingTop=24;fillColor=#F5F3FF;strokeColor=#A78BFA;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="66" width="156" x="1106" y="390" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-280" parent="NS3fPLnv8EEDMZWFCyFw-279" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="«Adapter»" vertex="1">
+          <mxGeometry height="24" width="156" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-281" parent="NS3fPLnv8EEDMZWFCyFw-279" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="156" y="36" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;DiscussionRepoMemory&lt;/b&gt;" mermaidId="n:DiscussionRepoMemory" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#FEF2F2;whiteSpace=wrap;spacingTop=24;fillColor=#FEF2F2;strokeColor=#F87171;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;DiscussionRepoMemory&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-282">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#FEF2F2;whiteSpace=wrap;spacingTop=24;fillColor=#FEF2F2;strokeColor=#F87171;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="66" width="163" x="1678" y="390" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-283" parent="NS3fPLnv8EEDMZWFCyFw-282" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="«Adapter»" vertex="1">
+          <mxGeometry height="24" width="163" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-284" parent="NS3fPLnv8EEDMZWFCyFw-282" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="163" y="36" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;EventQueryStub&lt;/b&gt;" mermaidId="n:EventQueryStub" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#FEFCE8;whiteSpace=wrap;spacingTop=24;fillColor=#FEFCE8;strokeColor=#FACC15;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;EventQueryStub&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-285">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#FEFCE8;whiteSpace=wrap;spacingTop=24;fillColor=#FEFCE8;strokeColor=#FACC15;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="66" width="117" x="172" y="390" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-286" parent="NS3fPLnv8EEDMZWFCyFw-285" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="«Adapter»" vertex="1">
+          <mxGeometry height="24" width="117" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-287" parent="NS3fPLnv8EEDMZWFCyFw-285" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="117" y="36" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;IdentityStub&lt;/b&gt;" mermaidId="n:IdentityStub" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#EEF2FF;whiteSpace=wrap;spacingTop=24;fillColor=#EEF2FF;strokeColor=#818CF8;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;IdentityStub&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-288">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#EEF2FF;whiteSpace=wrap;spacingTop=24;fillColor=#EEF2FF;strokeColor=#818CF8;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="66" width="93" x="30" y="390" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-289" parent="NS3fPLnv8EEDMZWFCyFw-288" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="«Adapter»" vertex="1">
+          <mxGeometry height="24" width="93" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-290" parent="NS3fPLnv8EEDMZWFCyFw-288" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="93" y="36" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;ParticipantPublisherStub&lt;/b&gt;" mermaidId="n:ParticipantPublisherStub" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#F7FEE7;whiteSpace=wrap;spacingTop=24;fillColor=#F7FEE7;strokeColor=#A3E635;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;ParticipantPublisherStub&lt;/b&gt;" id="NS3fPLnv8EEDMZWFCyFw-291">
+          <mxCell parent="NS3fPLnv8EEDMZWFCyFw-224" style="swimlane;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=66;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=6;marginBottom=6;stackSpacing=0;swimlaneFillColor=#F7FEE7;whiteSpace=wrap;spacingTop=24;fillColor=#F7FEE7;strokeColor=#A3E635;fontColor=#28253D;fontFamily=Recursive;strokeWidth=2;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
+            <mxGeometry height="66" width="163" x="500" y="390" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-292" parent="NS3fPLnv8EEDMZWFCyFw-291" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Recursive;fontColor=#28253D;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" value="«Adapter»" vertex="1">
+          <mxGeometry height="24" width="163" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="NS3fPLnv8EEDMZWFCyFw-293" parent="NS3fPLnv8EEDMZWFCyFw-291" style="line;strokeWidth=2;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="163" y="36" as="geometry" />
+        </mxCell>
+        <UserObject label="" mermaidId="e:InviteGuestService-&gt;InvitationRepo#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.71;exitY=1;entryX=0.25;entryY=0;strokeWidth=2;" mermaidBaseValue="" id="NS3fPLnv8EEDMZWFCyFw-294">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-240" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.71;exitY=1;entryX=0.25;entryY=0;strokeWidth=2;" target="NS3fPLnv8EEDMZWFCyFw-225">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="422" y="552" />
+                <mxPoint x="971" y="552" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:InviteGuestService-&gt;EventQueryService#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.5;exitY=1;entryX=0.64;entryY=0;strokeWidth=2;" mermaidBaseValue="" id="NS3fPLnv8EEDMZWFCyFw-295">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-240" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.5;exitY=1;entryX=0.64;entryY=0;strokeWidth=2;" target="NS3fPLnv8EEDMZWFCyFw-231">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="394" y="532" />
+                <mxPoint x="317" y="532" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:InviteGuestService-&gt;IdentityProvider#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.28;exitY=1;entryX=0.63;entryY=0;strokeWidth=2;" mermaidBaseValue="" id="NS3fPLnv8EEDMZWFCyFw-296">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-240" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.28;exitY=1;entryX=0.63;entryY=0;strokeWidth=2;" target="NS3fPLnv8EEDMZWFCyFw-234">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="366" y="512" />
+                <mxPoint x="109" y="512" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:AcceptInvitationService-&gt;InvitationRepo#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.64;exitY=1;entryX=0.41;entryY=0;strokeWidth=2;" mermaidBaseValue="" id="NS3fPLnv8EEDMZWFCyFw-297">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-242" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.64;exitY=1;entryX=0.41;entryY=0;strokeWidth=2;" target="NS3fPLnv8EEDMZWFCyFw-225">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="806" y="512" />
+                <mxPoint x="989" y="512" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:AcceptInvitationService-&gt;ParticipantPublisher#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.35;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;" mermaidBaseValue="" id="NS3fPLnv8EEDMZWFCyFw-298">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-242" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.35;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;" target="NS3fPLnv8EEDMZWFCyFw-237">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="759" y="512" />
+                <mxPoint x="758" y="512" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:RevokeInvitationService-&gt;InvitationRepo#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.64;exitY=1;entryX=0.58;entryY=0;strokeWidth=2;" mermaidBaseValue="" id="NS3fPLnv8EEDMZWFCyFw-299">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-244" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.64;exitY=1;entryX=0.58;entryY=0;strokeWidth=2;" target="NS3fPLnv8EEDMZWFCyFw-225">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1008" y="512" />
+                <mxPoint x="1006" y="512" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:RevokeInvitationService-&gt;ParticipantPublisher#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.35;exitY=1;entryX=0.71;entryY=0;strokeWidth=2;" mermaidBaseValue="" id="NS3fPLnv8EEDMZWFCyFw-300">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-244" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.35;exitY=1;entryX=0.71;entryY=0;strokeWidth=2;" target="NS3fPLnv8EEDMZWFCyFw-237">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="960" y="532" />
+                <mxPoint x="787" y="532" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:PostMessageService-&gt;DiscussionRepo#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.64;exitY=1;entryX=0.29;entryY=0;strokeWidth=2;" mermaidBaseValue="" id="NS3fPLnv8EEDMZWFCyFw-301">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-246" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.64;exitY=1;entryX=0.29;entryY=0;strokeWidth=2;" target="NS3fPLnv8EEDMZWFCyFw-228">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1391" y="532" />
+                <mxPoint x="1593" y="532" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:PostMessageService-&gt;GuestAccessPolicy#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.35;exitY=1;entryX=0.35;entryY=0;strokeWidth=2;" mermaidBaseValue="" id="NS3fPLnv8EEDMZWFCyFw-302">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-246" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.35;exitY=1;entryX=0.35;entryY=0;strokeWidth=2;" target="NS3fPLnv8EEDMZWFCyFw-263">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1351" y="552" />
+                <mxPoint x="1384" y="552" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:ReadDiscussionService-&gt;DiscussionRepo#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.64;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;" mermaidBaseValue="" id="NS3fPLnv8EEDMZWFCyFw-303">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-248" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.64;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;" target="NS3fPLnv8EEDMZWFCyFw-228">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1583" y="512" />
+                <mxPoint x="1617" y="512" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:ReadDiscussionService-&gt;GuestAccessPolicy#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.35;exitY=1;entryX=0.65;entryY=0;strokeWidth=2;" mermaidBaseValue="" id="NS3fPLnv8EEDMZWFCyFw-304">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-248" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.35;exitY=1;entryX=0.65;entryY=0;strokeWidth=2;" target="NS3fPLnv8EEDMZWFCyFw-263">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1537" y="552" />
+                <mxPoint x="1446" y="552" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="использует статус" mermaidId="e:GuestAccessPolicy-&gt;Invitation#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#ffffff;fontFamily=Recursive;fontColor=#28253D;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;" mermaidBaseValue="использует статус" id="NS3fPLnv8EEDMZWFCyFw-305">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-263" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#ffffff;fontFamily=Recursive;fontColor=#28253D;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="NS3fPLnv8EEDMZWFCyFw-250">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1415" y="748" />
+                <mxPoint x="1444" y="748" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="использует состояние" mermaidId="e:GuestAccessPolicy-&gt;EventRef#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#ffffff;fontFamily=Recursive;fontColor=#28253D;exitX=0.73;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;" mermaidBaseValue="использует состояние" id="NS3fPLnv8EEDMZWFCyFw-306">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-263" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#ffffff;fontFamily=Recursive;fontColor=#28253D;exitX=0.73;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="NS3fPLnv8EEDMZWFCyFw-268">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1462" y="748" />
+                <mxPoint x="1625" y="748" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="вычисляет" mermaidId="e:GuestAccessPolicy-&gt;Decision#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#ffffff;fontFamily=Recursive;fontColor=#28253D;exitX=0.27;exitY=1;entryX=0.64;entryY=0;strokeWidth=2;dashPattern=2 2;fixDash=1;" mermaidBaseValue="вычисляет" id="NS3fPLnv8EEDMZWFCyFw-307">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-263" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#ffffff;fontFamily=Recursive;fontColor=#28253D;exitX=0.27;exitY=1;entryX=0.64;entryY=0;strokeWidth=2;dashPattern=2 2;fixDash=1;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="NS3fPLnv8EEDMZWFCyFw-271">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1368" y="748" />
+                <mxPoint x="1186" y="748" />
+                <mxPoint x="1186" y="890" />
+                <mxPoint x="842" y="890" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="принимает как параметр" mermaidId="e:Discussion-&gt;Decision#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#ffffff;fontFamily=Recursive;fontColor=#28253D;exitX=0.65;exitY=1;entryX=0.35;entryY=0;strokeWidth=2;dashPattern=2 2;fixDash=1;" mermaidBaseValue="принимает как параметр" id="NS3fPLnv8EEDMZWFCyFw-308">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-255" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#ffffff;fontFamily=Recursive;fontColor=#28253D;exitX=0.65;exitY=1;entryX=0.35;entryY=0;strokeWidth=2;dashPattern=2 2;fixDash=1;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="NS3fPLnv8EEDMZWFCyFw-271">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="531" y="748" />
+                <mxPoint x="582" y="748" />
+                <mxPoint x="582" y="890" />
+                <mxPoint x="797" y="890" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:Invitation-&gt;InvitationStatus#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;" mermaidBaseValue="" id="NS3fPLnv8EEDMZWFCyFw-309">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-250" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=classic;endSize=9;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;" target="NS3fPLnv8EEDMZWFCyFw-276">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:Discussion-&gt;Message#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=mermaidDiamond;startSize=15;startFill=0;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.35;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;sourcePerimeterSpacing=3;" mermaidBaseValue="" id="NS3fPLnv8EEDMZWFCyFw-310">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-255" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=mermaidDiamond;startSize=15;startFill=0;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.35;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;sourcePerimeterSpacing=3;" target="NS3fPLnv8EEDMZWFCyFw-260">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="473" y="748" />
+                <mxPoint x="432" y="748" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:InvitationRepoMemory-&gt;InvitationRepo#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;startArrow=none;endArrow=block;endSize=8;endFill=0;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.5;exitY=1;entryX=0.74;entryY=0;strokeWidth=2;dashPattern=2 2;fixDash=1;targetPerimeterSpacing=8.25;" mermaidBaseValue="" id="NS3fPLnv8EEDMZWFCyFw-311">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-279" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;startArrow=none;endArrow=block;endSize=8;endFill=0;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.5;exitY=1;entryX=0.74;entryY=0;strokeWidth=2;dashPattern=2 2;fixDash=1;targetPerimeterSpacing=8.25;" target="NS3fPLnv8EEDMZWFCyFw-225">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1184" y="512" />
+                <mxPoint x="1024" y="512" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:DiscussionRepoMemory-&gt;DiscussionRepo#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;startArrow=none;endArrow=block;endSize=8;endFill=0;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.5;exitY=1;entryX=0.71;entryY=0;strokeWidth=2;dashPattern=2 2;fixDash=1;targetPerimeterSpacing=8.25;" mermaidBaseValue="" id="NS3fPLnv8EEDMZWFCyFw-312">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-282" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;startArrow=none;endArrow=block;endSize=8;endFill=0;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.5;exitY=1;entryX=0.71;entryY=0;strokeWidth=2;dashPattern=2 2;fixDash=1;targetPerimeterSpacing=8.25;" target="NS3fPLnv8EEDMZWFCyFw-228">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1759" y="512" />
+                <mxPoint x="1640" y="512" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:EventQueryStub-&gt;EventQueryService#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;startArrow=none;endArrow=block;endSize=8;endFill=0;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.5;exitY=1;entryX=0.36;entryY=0;strokeWidth=2;dashPattern=2 2;fixDash=1;targetPerimeterSpacing=8.25;" mermaidBaseValue="" id="NS3fPLnv8EEDMZWFCyFw-313">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-285" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;startArrow=none;endArrow=block;endSize=8;endFill=0;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.5;exitY=1;entryX=0.36;entryY=0;strokeWidth=2;dashPattern=2 2;fixDash=1;targetPerimeterSpacing=8.25;" target="NS3fPLnv8EEDMZWFCyFw-231">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="230" y="532" />
+                <mxPoint x="279" y="532" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:IdentityStub-&gt;IdentityProvider#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;startArrow=none;endArrow=block;endSize=8;endFill=0;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.5;exitY=1;entryX=0.36;entryY=0;strokeWidth=2;dashPattern=2 2;fixDash=1;targetPerimeterSpacing=8.25;" mermaidBaseValue="" id="NS3fPLnv8EEDMZWFCyFw-314">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-288" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;startArrow=none;endArrow=block;endSize=8;endFill=0;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.5;exitY=1;entryX=0.36;entryY=0;strokeWidth=2;dashPattern=2 2;fixDash=1;targetPerimeterSpacing=8.25;" target="NS3fPLnv8EEDMZWFCyFw-234">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:ParticipantPublisherStub-&gt;ParticipantPublisher#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;startArrow=none;endArrow=block;endSize=8;endFill=0;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.5;exitY=1;entryX=0.28;entryY=0;strokeWidth=2;dashPattern=2 2;fixDash=1;targetPerimeterSpacing=8.25;" mermaidBaseValue="" id="NS3fPLnv8EEDMZWFCyFw-315">
+          <mxCell edge="1" parent="NS3fPLnv8EEDMZWFCyFw-224" source="NS3fPLnv8EEDMZWFCyFw-291" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;startArrow=none;endArrow=block;endSize=8;endFill=0;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.5;exitY=1;entryX=0.28;entryY=0;strokeWidth=2;dashPattern=2 2;fixDash=1;targetPerimeterSpacing=8.25;" target="NS3fPLnv8EEDMZWFCyFw-237">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="581" y="512" />
+                <mxPoint x="728" y="512" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
