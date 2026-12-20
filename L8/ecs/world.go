@@ -128,6 +128,10 @@ func (w *World) Query(types ...reflect.Type) []Entity {
 	return result
 }
 
+func (w *World) IsDead(e Entity) bool {
+	return w.dead[e]
+}
+
 func Add[T any](w *World, entity Entity, comp T) error {
 	return w.AddComponent(entity, comp)
 }
