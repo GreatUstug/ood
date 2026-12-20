@@ -25,28 +25,3 @@ func NewSimulation(cfg Config, rng *rand.Rand) *Simulation {
 		Rand:  rng,
 	}
 }
-
-func (s *Simulation) Step(dt float64) {
-	s.photosynthesisSystem(dt)
-	s.metabolismSystem(dt)
-	s.Index.Rebuild(s.World)
-	s.fleeSystem(dt)
-	s.steeringSystem(dt)
-	s.movementSystem(dt)
-	s.Index.Rebuild(s.World)
-	s.feedingSystem(dt)
-	s.reproductionSystem(dt)
-	s.deathSystem(dt)
-	s.World.Flush()
-
-	s.Time += dt
-}
-
-func (s *Simulation) photosynthesisSystem(dt float64) {}
-func (s *Simulation) metabolismSystem(dt float64)     {}
-func (s *Simulation) fleeSystem(dt float64)           {}
-func (s *Simulation) steeringSystem(dt float64)       {}
-func (s *Simulation) movementSystem(dt float64)       {}
-func (s *Simulation) feedingSystem(dt float64)        {}
-func (s *Simulation) reproductionSystem(dt float64)   {}
-func (s *Simulation) deathSystem(dt float64)          {}
