@@ -2,15 +2,16 @@ package systems
 
 import (
 	"L8/model"
-	energy_system "L8/systems/energy-control-system"
-	movement_control_system "L8/systems/movement-control-system"
+	energy_system "L8/systems/energy"
+	"L8/systems/hunt"
+	movement_control_system "L8/systems/movement"
 )
 
 func Step(s *model.Simulation, dt float64) {
 	energy_system.Photosynthesis(s, dt)
 	energy_system.Metabolism(s, dt)
 	s.Index.Rebuild(s.World)
-	Flee(s, dt)
+	hunt.Flee(s, dt)
 	Steering(s, dt)
 	movement_control_system.Movement(s, dt)
 	s.Index.Rebuild(s.World)

@@ -1,4 +1,4 @@
-package movement_control_system
+package movement
 
 import (
 	"L8/ecs"
