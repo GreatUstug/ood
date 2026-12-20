@@ -21,15 +21,19 @@ type Config struct {
 	Plant                   TemplateConfig
 	Herbivore               TemplateConfig
 	Predator                TemplateConfig
+	MutationMoveSpeed       float64
+	MutationEnergyPerMeter  float64
 }
 
 func DefaultConfig() Config {
 	return Config{
-		WorldWidth:     1000,
-		WorldHeight:    1000,
-		DT:             1.0 / 30.0,
-		CellSize:       50,
-		MutationChance: 0.05,
+		WorldWidth:             1000,
+		WorldHeight:            1000,
+		DT:                     1.0 / 30.0,
+		CellSize:               50,
+		MutationChance:         0.05,
+		MutationMoveSpeed:      20,
+		MutationEnergyPerMeter: 0.1,
 		Plant: TemplateConfig{
 			InitialEnergy:      30,
 			MaxEnergy:          100,

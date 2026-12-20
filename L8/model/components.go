@@ -53,7 +53,8 @@ const (
 type Color struct{ R, G, B uint8 }
 
 type Renderable struct {
-	Shape Shape
-	Size  float64
-	Color Color
+	Shape           Shape
+	Size            float64
+	Color           Color
+	HasMovementMark bool
 }

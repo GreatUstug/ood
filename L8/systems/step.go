@@ -4,6 +4,7 @@ import (
 	"L8/model"
 	"L8/systems/energy"
 	"L8/systems/hunt"
+	"L8/systems/live"
 	"L8/systems/movement"
 )
 
@@ -17,7 +18,7 @@ func Step(s *model.Simulation, dt float64) {
 	s.Index.Rebuild(s.World)
 	hunt.Feeding(s, dt)
 	live.Reproduction(s, dt)
-	live.Death(s)
+	energy.Death(s)
 	s.World.Flush()
 	s.Time += dt
 }
