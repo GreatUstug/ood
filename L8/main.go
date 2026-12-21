@@ -1,30 +1,147 @@
 package main
 
 import (
+	"L8/model"
+	"L8/render"
+	"L8/systems"
+	"fmt"
+	"image/color"
 	"log"
+	"math/rand"
+	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
+	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
-type Game struct{}
+const (
+	screenW = 1024
+	screenH = 768
+)
+
+type Game struct {
+	sim       *model.Simulation
+	viewport  render.Viewport
+	paused    bool
+	speedMult float64
+	accum     float64
+	lastTime  time.Time
+	template  int // 0 plant, 1 herbivore, 2 predator
+}
+
+func NewGame() *Game {
+	cfg := model.DefaultConfig()
+	sim := model.NewSimulation(cfg, rand.New(rand.NewSource(time.Now().UnixNano())))
+
+	for i := 0; i < 40; i++ {
+		_, _ = model.NewPlant(sim.World, cfg, rand.Float64()*cfg.WorldWidth, rand.Float64()*cfg.WorldHeight)
+	}
+	for i := 0; i < 15; i++ {
+		_, _ = model.NewHerbivore(sim.World, cfg, rand.Float64()*cfg.WorldWidth, rand.Float64()*cfg.WorldHeight)
+	}
+	for i := 0; i < 5; i++ {
+		_, _ = model.NewPredator(sim.World, cfg, rand.Float64()*cfg.WorldWidth, rand.Float64()*cfg.WorldHeight)
+	}
+
+	return &Game{
+		sim:       sim,
+		viewport:  render.NewViewport(0, 0, screenW, screenH, cfg),
+		paused:    false,
+		speedMult: 1.0,
+		lastTime:  time.Now(),
+		template:  0,
+	}
+}
 
 func (g *Game) Update() error {
+	if inpututil.IsKeyJustPressed(ebiten.KeySpace) {
+		g.paused = !g.paused
+	}
+	if g.paused && inpututil.IsKeyJustPressed(ebiten.KeyRight) {
+		systems.Step(g.sim, g.sim.Cfg.DT)
+	}
+	if inpututil.IsKeyJustPressed(ebiten.KeyEqual) {
+		g.speedMult *= 2
+	}
+	if inpututil.IsKeyJustPressed(ebiten.KeyMinus) {
+		g.speedMult /= 2
+		if g.speedMult < 0.25 {
+			g.speedMult = 0.25
+		}
+	}
+	if inpututil.IsKeyJustPressed(ebiten.Key1) {
+		g.template = 0
+	}
+	if inpututil.IsKeyJustPressed(ebiten.Key2) {
+		g.template = 1
+	}
+	if inpututil.IsKeyJustPressed(ebiten.Key3) {
+		g.template = 2
+	}
+	if inpututil.IsKeyJustPressed(ebiten.KeyR) {
+		*g = *NewGame()
+	}
+	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
+		mx, my := ebiten.CursorPosition()
+		wx, wy := g.viewport.ScreenToWorld(float64(mx), float64(my))
+		if wx >= 0 && wx <= g.sim.Cfg.WorldWidth && wy >= 0 && wy <= g.sim.Cfg.WorldHeight {
+			switch g.template {
+			case 0:
+				_, _ = model.NewPlant(g.sim.World, g.sim.Cfg, wx, wy)
+			case 1:
+				_, _ = model.NewHerbivore(g.sim.World, g.sim.Cfg, wx, wy)
+			case 2:
+				_, _ = model.NewPredator(g.sim.World, g.sim.Cfg, wx, wy)
+			}
+		}
+	}
+
+	now := time.Now()
+	realDT := now.Sub(g.lastTime).Seconds()
+	g.lastTime = now
+	if g.paused {
+		return nil
+	}
+	g.accum += realDT * g.speedMult
+	for g.accum >= g.sim.Cfg.DT {
+		systems.Step(g.sim, g.sim.Cfg.DT)
+		g.accum -= g.sim.Cfg.DT
+	}
 	return nil
 }
 
 func (g *Game) Draw(screen *ebiten.Image) {
-	ebitenutil.DebugPrint(screen, "Hello, World!")
+	screen.Fill(color.RGBA{20, 20, 30, 255})
+
+	render.Draw(screen, g.sim, g.viewport)
+	render.DrawStats(screen, g.sim)
+
+	hint := fmt.Sprintf("Template: %s | Paused: %v | Speed: x%.2f\n"+
+		"Space: pause | Right: step | +/-: speed | 1/2/3: template | R: restart | LMB: add",
+		templateName(g.template), g.paused, g.speedMult)
+	ebitenutil.DebugPrintAt(screen, hint, 8, screenH-40)
 }
 
-func (g *Game) Layout(outsideWidth, outsideHeight int) (screenWidth, screenHeight int) {
-	return 320, 240
+func templateName(i int) string {
+	switch i {
+	case 0:
+		return "Plant"
+	case 1:
+		return "Herbivore"
+	default:
+		return "Predator"
+	}
+}
+
+func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
+	return screenW, screenH
 }
 
 func main() {
-	ebiten.SetWindowSize(640, 480)
-	ebiten.SetWindowTitle("Hello, World!")
-	if err := ebiten.RunGame(&Game{}); err != nil {
+	ebiten.SetWindowSize(screenW, screenH)
+	ebiten.SetWindowTitle("ECS Artificial Life Simulator")
+	if err := ebiten.RunGame(NewGame()); err != nil {
 		log.Fatal(err)
 	}
 }
