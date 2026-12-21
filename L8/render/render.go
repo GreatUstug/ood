@@ -3,11 +3,9 @@ package render
 import (
 	"L8/components"
 	"L8/domain"
-	"L8/domain/simulation"
 	"L8/ecs"
 	"fmt"
 	"image/color"
-	"math"
 	"reflect"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -15,29 +13,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/vector"
 )
 
-// Viewport хранит область экрана под мир и масштаб.
-type Viewport struct {
-	X, Y, W, H float64
-	Scale      float64 // пикселей на метр
-}
-
-func NewViewport(x, y, w, h float64, cfg domain.Config) Viewport {
-	scale := math.Min(w/cfg.WorldWidth, h/cfg.WorldHeight)
-	return Viewport{X: x, Y: y, W: w, H: h, Scale: scale}
-}
-
-// worldToScreen переводит мировые метры в экранные пиксели.
-func (v Viewport) worldToScreen(wx, wy float64) (float64, float64) {
-	return v.X + wx*v.Scale, v.Y + wy*v.Scale
-}
-
-// ScreenToWorld — обратное преобразование для добавления мышью.
-func (v Viewport) ScreenToWorld(sx, sy float64) (float64, float64) {
-	return (sx - v.X) / v.Scale, (sy - v.Y) / v.Scale
-}
-
-// Draw рисует все сущности с Position и Renderable.
-func Draw(screen *ebiten.Image, s *simulation.Simulation, vp Viewport) {
+func Draw(screen *ebiten.Image, s *domain.Simulation, vp Viewport) {
 	entities := s.World.Query(
 		reflect.TypeOf(components.Position{}),
 		reflect.TypeOf(components.Renderable{}),
@@ -90,8 +66,8 @@ func Draw(screen *ebiten.Image, s *simulation.Simulation, vp Viewport) {
 			barH := 3.0
 			bx := sx - barW/2
 			by := sy - size/2 - barH - 2
-			vector.DrawFilledRect(screen, float32(bx), float32(by), float32(barW), float32(barH), color.RGBA{40, 40, 40, 255}, false)
-			vector.DrawFilledRect(screen, float32(bx), float32(by), float32(barW*ratio), float32(barH), color.RGBA{80, 220, 80, 255}, false)
+			vector.FillRect(screen, float32(bx), float32(by), float32(barW), float32(barH), color.RGBA{40, 40, 40, 255}, false)
+			vector.FillRect(screen, float32(bx), float32(by), float32(barW*ratio), float32(barH), color.RGBA{80, 220, 80, 255}, false)
 		}
 	}
 }
@@ -102,9 +78,9 @@ func drawTriangle(screen *ebiten.Image, cx, cy, size float64, col color.RGBA) {
 	y := float32(cy)
 
 	var path vector.Path
-	path.MoveTo(x, y-half)      // верхняя вершина
-	path.LineTo(x-half, y+half) // левая нижняя
-	path.LineTo(x+half, y+half) // правая нижняя
+	path.MoveTo(x, y-half)
+	path.LineTo(x-half, y+half)
+	path.LineTo(x+half, y+half)
 	path.Close()
 
 	op := &vector.DrawPathOptions{}
@@ -114,7 +90,7 @@ func drawTriangle(screen *ebiten.Image, cx, cy, size float64, col color.RGBA) {
 
 func drawSquare(screen *ebiten.Image, cx, cy, size float64, col color.RGBA) {
 	half := size / 2
-	vector.DrawFilledRect(screen, float32(cx-half), float32(cy-half), float32(size), float32(size), col, false)
+	vector.FillRect(screen, float32(cx-half), float32(cy-half), float32(size), float32(size), col, false)
 }
 
 func drawTail(screen *ebiten.Image, cx, cy, size float64, col color.RGBA) {
@@ -133,8 +109,7 @@ func mix(a, b color.RGBA, t float64) color.RGBA {
 	}
 }
 
-// DrawStats рисует статистику в левом верхнем углу.
-func DrawStats(screen *ebiten.Image, s *simulation.Simulation) {
+func DrawStats(screen *ebiten.Image, s *domain.Simulation) {
 	total := len(s.World.Query(reflect.TypeOf(components.Energy{})))
 	photo := len(s.World.Query(reflect.TypeOf(components.Photosynthesis{})))
 	plantDiet := 0

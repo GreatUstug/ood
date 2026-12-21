@@ -64,19 +64,31 @@ func Movement(s *domain.Simulation, dt float64) {
 		pos.X += dx
 		pos.Y += dy
 
+		velocityChanged := false
 		if pos.X < 0 {
 			pos.X = 0
+			vel.VX = math.Abs(vel.VX)
+			velocityChanged = true
 		}
 		if pos.X > s.Cfg.WorldWidth {
 			pos.X = s.Cfg.WorldWidth
+			vel.VX = -math.Abs(vel.VX)
+			velocityChanged = true
 		}
 		if pos.Y < 0 {
 			pos.Y = 0
+			vel.VY = math.Abs(vel.VY)
+			velocityChanged = true
 		}
 		if pos.Y > s.Cfg.WorldHeight {
 			pos.Y = s.Cfg.WorldHeight
+			vel.VY = -math.Abs(vel.VY)
+			velocityChanged = true
 		}
 
+		if velocityChanged {
+			_ = ecs.Update(s.World, e, vel)
+		}
 		_ = ecs.Update(s.World, e, pos)
 	}
 }

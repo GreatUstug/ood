@@ -1,96 +1,77 @@
 package movement
 
 import (
+	"math/rand"
+	"testing"
+
+	"github.com/stretchr/testify/require"
+
 	"L8/components"
 	"L8/domain"
 	"L8/ecs"
-	"math"
-	"math/rand"
-	"testing"
 )
 
-func TestMovementUpdatesPosition(t *testing.T) {
+func newTestSim(t *testing.T) *domain.Simulation {
+	t.Helper()
 	cfg := domain.DefaultConfig()
-	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	return domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+}
+
+func addComp(t *testing.T, s *domain.Simulation, e ecs.Entity, c any) {
+	t.Helper()
+	require.NoError(t, ecs.Add(s.World, e, c))
+}
+
+func TestMovementUpdatesPosition(t *testing.T) {
+	s := newTestSim(t)
 
 	e := s.World.CreateEntity()
-	if err := ecs.Add(s.World, e, components.Position{X: 100, Y: 100}); err != nil {
-		t.Fatalf("Add Position: %v", err)
-	}
-	if err := ecs.Add(s.World, e, components.Velocity{VX: 10, VY: 0}); err != nil {
-		t.Fatalf("Add Velocity: %v", err)
-	}
-	if err := ecs.Add(s.World, e, components.Movement{Speed: 100, EnergyPerMeter: 0}); err != nil {
-		t.Fatalf("Add Movement: %v", err)
-	}
+	addComp(t, s, e, components.Position{X: 100, Y: 100})
+	addComp(t, s, e, components.Velocity{VX: 10, VY: 0})
+	addComp(t, s, e, components.Movement{Speed: 100, EnergyPerMeter: 0})
 
-	Movement(s, 2.0) // dx = 20
+	Movement(s, 2.0)
 
-	pos, _ := ecs.Get[components.Position](s.World, e)
-	if math.Abs(pos.X-120) > 1e-9 || math.Abs(pos.Y-100) > 1e-9 {
-		t.Fatalf("ожидалось Position{120,100}, получили %+v", pos)
-	}
+	pos, ok := ecs.Get[components.Position](s.World, e)
+	require.True(t, ok)
+	require.InDelta(t, 120, pos.X, 1e-9)
+	require.InDelta(t, 100, pos.Y, 1e-9)
 }
 
 func TestMovementSpendsEnergyPerMeter(t *testing.T) {
-	cfg := domain.DefaultConfig()
-	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := newTestSim(t)
 
 	e := s.World.CreateEntity()
-	if err := ecs.Add(s.World, e, components.Position{X: 0, Y: 0}); err != nil {
-		t.Fatalf("Add Position: %v", err)
-	}
-	if err := ecs.Add(s.World, e, components.Velocity{VX: 10, VY: 0}); err != nil {
-		t.Fatalf("Add Velocity: %v", err)
-	}
-	if err := ecs.Add(s.World, e, components.Movement{Speed: 100, EnergyPerMeter: 0.5}); err != nil {
-		t.Fatalf("Add Movement: %v", err)
-	}
-	if err := ecs.Add(s.World, e, components.Energy{Current: 50, Max: 100}); err != nil {
-		t.Fatalf("Add Energy: %v", err)
-	}
+	addComp(t, s, e, components.Position{X: 0, Y: 0})
+	addComp(t, s, e, components.Velocity{VX: 10, VY: 0})
+	addComp(t, s, e, components.Movement{Speed: 100, EnergyPerMeter: 0.5})
+	addComp(t, s, e, components.Energy{Current: 50, Max: 100})
 
-	Movement(s, 2.0) // dist = 20, расход = 10
+	Movement(s, 2.0)
 
-	en, _ := ecs.Get[components.Energy](s.World, e)
-	if math.Abs(en.Current-40) > 1e-9 {
-		t.Fatalf("ожидалось 40, получили %v", en.Current)
-	}
+	en, ok := ecs.Get[components.Energy](s.World, e)
+	require.True(t, ok)
+	require.InDelta(t, 40, en.Current, 1e-9)
 }
 
 func TestMovementEnergyNotNegative(t *testing.T) {
-	cfg := domain.DefaultConfig()
-	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := newTestSim(t)
 
 	e := s.World.CreateEntity()
-	if err := ecs.Add(s.World, e, components.Position{X: 0, Y: 0}); err != nil {
-		t.Fatalf("Add Position: %v", err)
-	}
-	if err := ecs.Add(s.World, e, components.Velocity{VX: 10, VY: 0}); err != nil {
-		t.Fatalf("Add Velocity: %v", err)
-	}
-	if err := ecs.Add(s.World, e, components.Movement{Speed: 100, EnergyPerMeter: 10}); err != nil {
-		t.Fatalf("Add Movement: %v", err)
-	}
-	if err := ecs.Add(s.World, e, components.Energy{Current: 1, Max: 100}); err != nil {
-		t.Fatalf("Add Energy: %v", err)
-	}
+	addComp(t, s, e, components.Position{X: 0, Y: 0})
+	addComp(t, s, e, components.Velocity{VX: 10, VY: 0})
+	addComp(t, s, e, components.Movement{Speed: 100, EnergyPerMeter: 10})
+	addComp(t, s, e, components.Energy{Current: 1, Max: 100})
 
-	Movement(s, 2.0) // расход 200 > 1
+	Movement(s, 2.0)
 
-	en, _ := ecs.Get[components.Energy](s.World, e)
-	if en.Current < 0 {
-		t.Fatalf("энергия не должна уходить в минус, получили %v", en.Current)
-	}
-	if en.Current != 0 {
-		t.Fatalf("ожидалось 0, получили %v", en.Current)
-	}
+	en, ok := ecs.Get[components.Energy](s.World, e)
+	require.True(t, ok)
+	require.GreaterOrEqual(t, en.Current, 0.0)
+	require.InDelta(t, 0, en.Current, 1e-9)
 }
 
 func TestMovementClampsToWorldBounds(t *testing.T) {
-	cfg := domain.DefaultConfig()
-	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
-
 	cases := []struct {
 		name  string
 		pos   components.Position
@@ -98,84 +79,77 @@ func TestMovementClampsToWorldBounds(t *testing.T) {
 		wantX float64
 		wantY float64
 	}{
-		{"правая граница", components.Position{X: cfg.WorldWidth - 1, Y: 100}, components.Velocity{VX: 100, VY: 0}, cfg.WorldWidth, 100},
+		{"правая граница", components.Position{X: 999, Y: 100}, components.Velocity{VX: 100, VY: 0}, 1000, 100},
 		{"левая граница", components.Position{X: 1, Y: 100}, components.Velocity{VX: -100, VY: 0}, 0, 100},
 		{"верхняя граница", components.Position{X: 100, Y: 1}, components.Velocity{VX: 0, VY: -100}, 100, 0},
-		{"нижняя граница", components.Position{X: 100, Y: cfg.WorldHeight - 1}, components.Velocity{VX: 0, VY: 100}, 100, cfg.WorldHeight},
+		{"нижняя граница", components.Position{X: 100, Y: 999}, components.Velocity{VX: 0, VY: 100}, 100, 1000},
 	}
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
+			s := newTestSim(t) // новый мир на каждый кейс
+
 			e := s.World.CreateEntity()
-			if err := ecs.Add(s.World, e, tc.pos); err != nil {
-				t.Fatalf("Add Position: %v", err)
-			}
-			if err := ecs.Add(s.World, e, tc.vel); err != nil {
-				t.Fatalf("Add Velocity: %v", err)
-			}
-			if err := ecs.Add(s.World, e, components.Movement{Speed: 1000, EnergyPerMeter: 0}); err != nil {
-				t.Fatalf("Add Movement: %v", err)
-			}
+			addComp(t, s, e, tc.pos)
+			addComp(t, s, e, tc.vel)
+			addComp(t, s, e, components.Movement{Speed: 1000, EnergyPerMeter: 0})
 
 			Movement(s, 1.0)
 
-			pos, _ := ecs.Get[components.Position](s.World, e)
-			if pos.X != tc.wantX || pos.Y != tc.wantY {
-				t.Fatalf("ожидалось Position{%v,%v}, получили %+v", tc.wantX, tc.wantY, pos)
-			}
+			pos, ok := ecs.Get[components.Position](s.World, e)
+			require.True(t, ok)
+			require.Equal(t, tc.wantX, pos.X)
+			require.Equal(t, tc.wantY, pos.Y)
 		})
 	}
 }
 
 func TestMovementCapsSpeed(t *testing.T) {
-	cfg := domain.DefaultConfig()
-	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := newTestSim(t)
 
 	e := s.World.CreateEntity()
-	if err := ecs.Add(s.World, e, components.Position{X: 0, Y: 0}); err != nil {
-		t.Fatalf("Add Position: %v", err)
-	}
-	if err := ecs.Add(s.World, e, components.Velocity{VX: 1000, VY: 0}); err != nil {
-		t.Fatalf("Add Velocity: %v", err)
-	}
-	if err := ecs.Add(s.World, e, components.Movement{Speed: 10, EnergyPerMeter: 0}); err != nil {
-		t.Fatalf("Add Movement: %v", err)
-	}
+	addComp(t, s, e, components.Position{X: 0, Y: 0})
+	addComp(t, s, e, components.Velocity{VX: 1000, VY: 0})
+	addComp(t, s, e, components.Movement{Speed: 10, EnergyPerMeter: 0})
 
 	Movement(s, 1.0)
 
-	pos, _ := ecs.Get[components.Position](s.World, e)
-	if math.Abs(pos.X-10) > 1e-9 {
-		t.Fatalf("скорость должна ограничиваться Movement.Speed, ожидалось 10, получили %v", pos.X)
-	}
+	pos, ok := ecs.Get[components.Position](s.World, e)
+	require.True(t, ok)
+	require.InDelta(t, 10, pos.X, 1e-9)
 }
 
 func TestMovementZeroVelocityNoEnergySpent(t *testing.T) {
-	cfg := domain.DefaultConfig()
-	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := newTestSim(t)
 
 	e := s.World.CreateEntity()
-	if err := ecs.Add(s.World, e, components.Position{X: 50, Y: 50}); err != nil {
-		t.Fatalf("Add Position: %v", err)
-	}
-	if err := ecs.Add(s.World, e, components.Velocity{VX: 0, VY: 0}); err != nil {
-		t.Fatalf("Add Velocity: %v", err)
-	}
-	if err := ecs.Add(s.World, e, components.Movement{Speed: 10, EnergyPerMeter: 5}); err != nil {
-		t.Fatalf("Add Movement: %v", err)
-	}
-	if err := ecs.Add(s.World, e, components.Energy{Current: 50, Max: 100}); err != nil {
-		t.Fatalf("Add Energy: %v", err)
-	}
+	addComp(t, s, e, components.Position{X: 50, Y: 50})
+	addComp(t, s, e, components.Velocity{VX: 0, VY: 0})
+	addComp(t, s, e, components.Movement{Speed: 10, EnergyPerMeter: 5})
+	addComp(t, s, e, components.Energy{Current: 50, Max: 100})
 
 	Movement(s, 1.0)
 
-	en, _ := ecs.Get[components.Energy](s.World, e)
-	if en.Current != 50 {
-		t.Fatalf("стоящий организм не должен тратить энергию на движение, получили %v", en.Current)
-	}
-	pos, _ := ecs.Get[components.Position](s.World, e)
-	if pos.X != 50 || pos.Y != 50 {
-		t.Fatalf("позиция не должна меняться, получили %+v", pos)
-	}
+	en, ok := ecs.Get[components.Energy](s.World, e)
+	require.True(t, ok)
+	require.InDelta(t, 50, en.Current, 1e-9)
+
+	pos, ok := ecs.Get[components.Position](s.World, e)
+	require.True(t, ok)
+	require.Equal(t, 50.0, pos.X)
+	require.Equal(t, 50.0, pos.Y)
+}
+
+func TestMovementWithoutMovementComponent(t *testing.T) {
+	s := newTestSim(t)
+
+	e := s.World.CreateEntity()
+	addComp(t, s, e, components.Position{X: 0, Y: 0})
+	addComp(t, s, e, components.Velocity{VX: 10, VY: 0})
+
+	Movement(s, 1.0)
+
+	pos, ok := ecs.Get[components.Position](s.World, e)
+	require.True(t, ok)
+	require.InDelta(t, 10, pos.X, 1e-9)
 }
