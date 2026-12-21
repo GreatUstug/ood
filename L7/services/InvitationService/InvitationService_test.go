@@ -16,8 +16,8 @@ func TestAcceptInvitationService(t *testing.T) {
 	guestEmail := "guest@example.com"
 	organizerID := domain.UserID("org-1")
 
-	activeRef := access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusActive}
-	cancelledRef := access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusCancelled}
+	activeRef := access.EventRef{ID: "event-1", OrganizerID: organizerID, Status: access.StatusActive}
+	cancelledRef := access.EventRef{ID: "event-1", OrganizerID: organizerID, Status: access.StatusCancelled}
 
 	tests := []struct {
 		name          string

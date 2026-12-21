@@ -43,7 +43,7 @@ func (s *InvitationService) AcceptInvite(invID domain.InvitationID) error {
 	if err != nil {
 		return err
 	}
-	if ref.State != access.StatusActive {
+	if ref.Status != access.StatusActive {
 		return services.ErrEventCancelled
 	}
 	newInv, err := inv.Accept(currUserID)

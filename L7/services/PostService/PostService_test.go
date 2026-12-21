@@ -17,7 +17,7 @@ func TestPostMessageService(t *testing.T) {
 	guestEmail := "guest@example.com"
 	organizerID := domain.UserID("org-1")
 
-	activeEvent := access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusActive}
+	activeEvent := access.EventRef{ID: "event-1", OrganizerID: organizerID, Status: access.StatusActive}
 
 	tests := []struct {
 		name          string

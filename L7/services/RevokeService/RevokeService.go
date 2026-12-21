@@ -49,7 +49,7 @@ func (s *RevokeService) RevokeInvitation(invID domain.InvitationID) error {
 	if currUserID != ref.OrganizerID {
 		return services.ErrForbidden
 	}
-	if ref.State != access.StatusActive {
+	if ref.Status != access.StatusActive {
 		return services.ErrEventCancelled
 	}
 

@@ -14,7 +14,7 @@ func TestInviteGuestService(t *testing.T) {
 	organizerID := domain.UserID("user-organizer")
 	organizerEmail := "organizer@example.com"
 
-	activeEvent := access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusActive}
+	activeEvent := access.EventRef{ID: "event-1", OrganizerID: organizerID, Status: access.StatusActive}
 
 	tests := []struct {
 		name          string
@@ -44,7 +44,7 @@ func TestInviteGuestService(t *testing.T) {
 			userID:        organizerID,
 			userEmail:     organizerEmail,
 			targetEmail:   "guest@example.com",
-			eventRef:      access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusCancelled},
+			eventRef:      access.EventRef{ID: "event-1", OrganizerID: organizerID, Status: access.StatusCancelled},
 			expectedError: services.ErrEventCancelled,
 		},
 		{
@@ -89,7 +89,7 @@ func TestInviteGuest_Idempotent(t *testing.T) {
 	repo := &services.MockInvitationRepo{}
 	identity := &services.MockIdentity{UserID: organizerID, Email: organizerEmail}
 	eventQuery := &services.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
-		"event-1": {ID: "event-1", OrganizerID: organizerID, State: access.StatusActive},
+		"event-1": {ID: "event-1", OrganizerID: organizerID, Status: access.StatusActive},
 	}}
 
 	service := NewGuestService(eventQuery, identity, repo)

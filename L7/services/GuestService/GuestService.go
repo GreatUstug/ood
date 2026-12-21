@@ -35,7 +35,7 @@ func (s *GuestService) InviteGuest(eventID domain.EventID, email string) (*invit
 	if currentUserID != ref.OrganizerID {
 		return nil, services.ErrForbidden
 	}
-	if ref.State != access.StatusActive {
+	if ref.Status != access.StatusActive {
 		return nil, services.ErrEventCancelled
 	}
 	if email == currentEmail {

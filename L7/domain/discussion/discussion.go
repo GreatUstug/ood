@@ -32,7 +32,7 @@ func (d Discussion) EventID() domain.EventID {
 	return d.eventID
 }
 
-// убрать копирование
+// todo: убрать копирование
 func (d Discussion) Post(msg Message, decision access.Decision) (Discussion, error) {
 	if !decision.Allow {
 		return d, ErrAccessDenied
@@ -43,17 +43,14 @@ func (d Discussion) Post(msg Message, decision access.Decision) (Discussion, err
 	if msg.EventID != d.eventID {
 		return d, ErrMsgNotBelongsEvent
 	}
-	newMessages := make([]Message, len(d.messages)+1)
-	copy(newMessages, d.messages)
-	newMessages[len(d.messages)] = msg
 
 	return Discussion{
 		eventID:  d.eventID,
-		messages: newMessages,
+		messages: d.messages,
 	}, nil
 }
 
-// доступ к рид ограничить
+// todo: доступ к рид ограничить
 func (d Discussion) Read(decision access.Decision) ([]Message, error) {
 	if !decision.Allow {
 		return nil, ErrAccessDenied

@@ -24,8 +24,8 @@ func main() {
 	otherOrgID := domain.UserID("other-org")
 	guestID := domain.UserID("guest-1")
 
-	eventQuery.AddEvent(access.EventRef{ID: "event-1", OrganizerID: orgID, State: access.StatusActive})
-	eventQuery.AddEvent(access.EventRef{ID: "event-2", OrganizerID: otherOrgID, State: access.StatusActive})
+	eventQuery.AddEvent(access.EventRef{ID: "event-1", OrganizerID: orgID, Status: access.StatusActive})
+	eventQuery.AddEvent(access.EventRef{ID: "event-2", OrganizerID: otherOrgID, Status: access.StatusActive})
 
 	inviteSvc := GuestService.NewGuestService(eventQuery, identity, invRepo)
 	acceptSvc := InvitationService.NewAcceptInvitationService(eventQuery, identity, invRepo, publisher)

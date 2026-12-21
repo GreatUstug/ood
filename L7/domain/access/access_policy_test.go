@@ -19,11 +19,11 @@ func TestGuestAccessPolicy(t *testing.T) {
 	activeEvent := EventRef{
 		ID:          "event-1",
 		OrganizerID: organizerID,
-		State:       StatusActive,
+		Status:      StatusActive,
 	}
 
 	cancelledEvent := activeEvent
-	cancelledEvent.State = StatusCancelled
+	cancelledEvent.Status = StatusCancelled
 
 	baseOrg := invitation.NewInvitation("inv-1", "event-1", organizerEmail)
 	organizerInv, _ := baseOrg.Accept(organizerID)

@@ -15,7 +15,7 @@ func TestRevokeInvitationService(t *testing.T) {
 	organizerID := domain.UserID("org-1")
 	otherUserID := domain.UserID("other-1")
 
-	activeEvent := access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusActive}
+	activeEvent := access.EventRef{ID: "event-1", OrganizerID: organizerID, Status: access.StatusActive}
 
 	tests := []struct {
 		name          string

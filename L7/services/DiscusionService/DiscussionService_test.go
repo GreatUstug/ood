@@ -17,7 +17,7 @@ func TestReadDiscussionService(t *testing.T) {
 	guestEmail := "guest@example.com"
 	organizerID := domain.UserID("org-1")
 
-	activeEvent := access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.StatusActive}
+	activeEvent := access.EventRef{ID: "event-1", OrganizerID: organizerID, Status: access.StatusActive}
 
 	tests := []struct {
 		name          string
@@ -130,8 +130,8 @@ func TestReadDiscussion_AnotherEvent_Denied(t *testing.T) {
 	}
 	identity := &services.MockIdentity{UserID: guestID, Email: guestEmail}
 	eventQuery := &services.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
-		"event-1": {ID: "event-1", OrganizerID: org1, State: access.StatusActive},
-		"event-2": {ID: "event-2", OrganizerID: org2, State: access.StatusActive},
+		"event-1": {ID: "event-1", OrganizerID: org1, Status: access.StatusActive},
+		"event-2": {ID: "event-2", OrganizerID: org2, Status: access.StatusActive},
 	}}
 	policy := access.NewGuestAccessPolicy()
 
