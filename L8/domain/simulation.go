@@ -2,12 +2,13 @@ package domain
 
 import (
 	"L8/ecs"
+	"L8/spatial"
 	"math/rand"
 )
 
 type Simulation struct {
 	World *ecs.World
-	Index *SpatialIndex
+	Index *spatial.SpatialIndex
 	Cfg   Config
 	Time  float64
 	Rand  *rand.Rand
@@ -19,7 +20,7 @@ func NewSimulation(cfg Config, rng *rand.Rand) *Simulation {
 	}
 	return &Simulation{
 		World: ecs.NewWorld(),
-		Index: NewSpatialIndex(cfg.CellSize),
+		Index: spatial.NewSpatialIndex(cfg.CellSize),
 		Cfg:   cfg,
 		Time:  0,
 		Rand:  rng,

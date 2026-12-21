@@ -1,4 +1,4 @@
-package domain
+package spatial
 
 import (
 	"L8/components"

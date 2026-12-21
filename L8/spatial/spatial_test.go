@@ -1,4 +1,4 @@
-package domain
+package spatial
 
 import (
 	"L8/components"
@@ -35,6 +35,7 @@ func TestQueryRadiusExcludesFarEntityInSameCell(t *testing.T) {
 	idx := NewSpatialIndex(50)
 
 	a := mustAddPos(t, w, 1, 1)
+	_ = mustAddPos(t, w, 46, 1)
 	idx.Rebuild(w)
 
 	got := idx.QueryRadius(w, 1, 1, 30, a)
@@ -48,11 +49,12 @@ func TestQueryRadiusExcludesSelf(t *testing.T) {
 	idx := NewSpatialIndex(50)
 
 	a := mustAddPos(t, w, 10, 10)
+	b := mustAddPos(t, w, 15, 10)
 	idx.Rebuild(w)
 
 	got := idx.QueryRadius(w, 10, 10, 100, a)
-	if len(got) != 0 {
-		t.Fatalf("сущность не должна находить саму себя, получили %v", got)
+	if len(got) != 1 || got[0] != b {
+		t.Fatalf("должна находиться только b, получили %v", got)
 	}
 }
 
