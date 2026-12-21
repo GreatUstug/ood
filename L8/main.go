@@ -16,8 +16,9 @@ import (
 )
 
 const (
-	screenW = 1024
-	screenH = 768
+	screenW          = 780
+	screenH          = 770
+	maxStepsPerFrame = 30
 )
 
 type Game struct {
@@ -100,13 +101,16 @@ func (g *Game) Update() error {
 	now := time.Now()
 	realDT := now.Sub(g.lastTime).Seconds()
 	g.lastTime = now
-	if g.paused {
-		return nil
-	}
 	g.accum += realDT * g.speedMult
-	for g.accum >= g.sim.Cfg.DT {
+
+	steps := 0
+	for g.accum >= g.sim.Cfg.DT && steps < maxStepsPerFrame {
 		systems.Step(g.sim, g.sim.Cfg.DT)
 		g.accum -= g.sim.Cfg.DT
+		steps++
+	}
+	if steps == maxStepsPerFrame {
+		g.accum = 0
 	}
 	return nil
 }

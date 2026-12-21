@@ -73,9 +73,9 @@ func DefaultConfig() Config {
 			InitialEnergy:  80,
 			MaxEnergy:      150,
 			Metabolism:     3,
-			MovementSpeed:  50,
+			MovementSpeed:  70,
 			EnergyPerMeter: 0.15,
-			Diet:           components.Diet{Animal: true, DetectRadius: 180, EatRadius: 12, EatRate: 25},
+			Diet:           components.Diet{Animal: true, DetectRadius: 250, EatRadius: 12, EatRate: 25},
 			Reproduction: components.Reproduction{
 				Threshold:          0.7,
 				Interval:           10,
