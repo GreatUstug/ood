@@ -5,7 +5,7 @@ import (
 	"L8/ecs"
 )
 
-func addCommon(w *ecs.World, e ecs.Entity, x, y float64, t TemplateConfig, food components.FoodSource) error {
+func spawnFromTemplate(w *ecs.World, e ecs.Entity, x, y float64, t TemplateConfig, food components.FoodSource) error {
 	if err := ecs.Add(w, e, components.Position{X: x, Y: y}); err != nil {
 		return err
 	}
@@ -50,20 +50,20 @@ func addCommon(w *ecs.World, e ecs.Entity, x, y float64, t TemplateConfig, food 
 	return nil
 }
 
-func NewPlant(w *ecs.World, cfg Config, x, y float64) (ecs.Entity, error) {
+func spawn(w *ecs.World, t TemplateConfig, food components.FoodSource, x, y float64) (ecs.Entity, error) {
 	e := w.CreateEntity()
-	err := addCommon(w, e, x, y, cfg.Plant, components.FoodSource{Plant: true})
+	err := spawnFromTemplate(w, e, x, y, t, food)
 	return e, err
+}
+
+func NewPlant(w *ecs.World, cfg Config, x, y float64) (ecs.Entity, error) {
+	return spawn(w, cfg.Plant, components.FoodSource{Plant: true}, x, y)
 }
 
 func NewHerbivore(w *ecs.World, cfg Config, x, y float64) (ecs.Entity, error) {
-	e := w.CreateEntity()
-	err := addCommon(w, e, x, y, cfg.Herbivore, components.FoodSource{Animal: true})
-	return e, err
+	return spawn(w, cfg.Herbivore, components.FoodSource{Animal: true}, x, y)
 }
 
 func NewPredator(w *ecs.World, cfg Config, x, y float64) (ecs.Entity, error) {
-	e := w.CreateEntity()
-	err := addCommon(w, e, x, y, cfg.Predator, components.FoodSource{Animal: true})
-	return e, err
+	return spawn(w, cfg.Predator, components.FoodSource{Animal: true}, x, y)
 }
