@@ -2,16 +2,21 @@ package movement
 
 import (
 	"L8/components"
+	"L8/domain"
 	"L8/ecs"
 	"math"
 	"reflect"
 )
 
-func Movement(s *simulation.Simulation, dt float64) {
-	entities := s.World.Query(
-		reflect.TypeOf(components.Position{}),
-		reflect.TypeOf(components.Velocity{}),
-	)
+var (
+	positionType = reflect.TypeOf(components.Position{})
+	velocityType = reflect.TypeOf(components.Velocity{})
+	movementType = reflect.TypeOf(components.Movement{})
+	energyType   = reflect.TypeOf(components.Energy{})
+)
+
+func Movement(s *domain.Simulation, dt float64) {
+	entities := s.World.Query(positionType, velocityType, movementType, energyType)
 	for _, e := range entities {
 		pos, ok := ecs.Get[components.Position](s.World, e)
 		if !ok {
@@ -21,27 +26,38 @@ func Movement(s *simulation.Simulation, dt float64) {
 		if !ok {
 			continue
 		}
+		mov, ok := ecs.Get[components.Movement](s.World, e)
+		if !ok {
+			continue
+		}
+		en, ok := ecs.Get[components.Energy](s.World, e)
+		if !ok {
+			continue
+		}
 
 		dx := vel.VX * dt
 		dy := vel.VY * dt
-		dist := math.Hypot(dx, dy)
+		if dx == 0 && dy == 0 {
+			continue
+		}
 
-		if mov, ok := ecs.Get[components.Movement](s.World, e); ok {
-			maxDist := mov.Speed * dt
-			if dist > maxDist && dist > 0 {
-				scale := maxDist / dist
-				dx *= scale
-				dy *= scale
-				dist = maxDist
+		dist := math.Hypot(dx, dy)
+		maxDist := mov.Speed * dt
+		if dist > maxDist && dist > 0 {
+			scale := maxDist / dist
+			dx *= scale
+			dy *= scale
+			dist = maxDist
+		}
+
+		if dist > 0 && mov.EnergyPerMeter > 0 {
+			newEnergy := en.Current - dist*mov.EnergyPerMeter
+			if newEnergy < 0 {
+				newEnergy = 0
 			}
-			if en, ok := ecs.Get[components.Energy](s.World, e); ok {
-				en.Current -= dist * mov.EnergyPerMeter
-				if en.Current < 0 {
-					en.Current = 0
-				}
-				if err := ecs.Update(s.World, e, en); err != nil {
-					continue
-				}
+			if newEnergy != en.Current {
+				en.Current = newEnergy
+				_ = ecs.Update(s.World, e, en)
 			}
 		}
 
@@ -61,8 +77,6 @@ func Movement(s *simulation.Simulation, dt float64) {
 			pos.Y = s.Cfg.WorldHeight
 		}
 
-		if err := ecs.Update(s.World, e, pos); err != nil {
-			continue
-		}
+		_ = ecs.Update(s.World, e, pos)
 	}
 }
