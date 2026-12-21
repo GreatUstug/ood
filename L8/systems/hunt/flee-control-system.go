@@ -2,12 +2,13 @@ package hunt
 
 import (
 	"L8/components"
+	"L8/domain"
 	"L8/ecs"
 	"math"
 	"reflect"
 )
 
-func Flee(s *simulation.Simulation, dt float64) {
+func Flee(s *domain.Simulation, dt float64) {
 	entities := s.World.Query(
 		reflect.TypeOf(components.Position{}),
 		reflect.TypeOf(components.Flee{}),
@@ -83,26 +84,4 @@ func Flee(s *simulation.Simulation, dt float64) {
 			continue
 		}
 	}
-}
-
-func canEat(s *simulation.Simulation, predator, prey ecs.Entity) bool {
-	diet, ok := ecs.Get[components.Diet](s.World, predator)
-	if !ok {
-		return false
-	}
-	food, ok := ecs.Get[components.FoodSource](s.World, prey)
-	if !ok {
-		return false
-	}
-	if diet.Plant && food.Plant {
-		return true
-	}
-	if diet.Animal && food.Animal {
-		preyDiet, hasDiet := ecs.Get[components.Diet](s.World, prey)
-		if hasDiet && preyDiet.Animal {
-			return false
-		}
-		return true
-	}
-	return false
 }

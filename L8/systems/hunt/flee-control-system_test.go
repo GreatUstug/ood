@@ -3,14 +3,13 @@ package hunt
 import (
 	"L8/components"
 	"L8/domain"
-	"L8/domain/simulation"
 	"L8/ecs"
 	"math"
 	"math/rand"
 	"testing"
 )
 
-func addEntity(t *testing.T, s *simulation.Simulation, comps ...any) ecs.Entity {
+func addEntity(t *testing.T, s *domain.Simulation, comps ...any) ecs.Entity {
 	t.Helper()
 	e := s.World.CreateEntity()
 	for _, c := range comps {
@@ -23,9 +22,8 @@ func addEntity(t *testing.T, s *simulation.Simulation, comps ...any) ecs.Entity 
 
 func TestFleeFromSingleThreat(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
-	// Травоядное в (100,100), хищник справа в (150,100) — бежит влево.
 	herb := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
 		components.Velocity{},
@@ -49,9 +47,9 @@ func TestFleeFromSingleThreat(t *testing.T) {
 
 func TestFleeFromMultipleThreats(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
-	// Угрозы слева и сверху — бежит вправо и вниз.
+	// Угрозы слева и сверху - вправо и вниз.
 	herb := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
 		components.Velocity{},
@@ -83,7 +81,7 @@ func TestFleeFromMultipleThreats(t *testing.T) {
 
 func TestFleeNoThreatsLeavesVelocity(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	herb := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
@@ -103,9 +101,8 @@ func TestFleeNoThreatsLeavesVelocity(t *testing.T) {
 
 func TestFleeIgnoresNonThreats(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
-	// Растение рядом — не угроза для травоядного.
 	herb := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
 		components.Velocity{},
@@ -128,7 +125,7 @@ func TestFleeIgnoresNonThreats(t *testing.T) {
 
 func TestFleeSamePositionPicksNonZeroDirection(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	herb := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
@@ -154,9 +151,8 @@ func TestFleeSamePositionPicksNonZeroDirection(t *testing.T) {
 
 func TestFleePredatorNotThreatToPredator(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
-	// Хищник с Flee не должен бояться другого хищника: хищник не ест хищников.
 	pred := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
 		components.Velocity{},

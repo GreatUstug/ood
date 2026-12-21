@@ -3,7 +3,6 @@ package hunt
 import (
 	"L8/components"
 	"L8/domain"
-	"L8/domain/simulation"
 	"L8/ecs"
 	"math"
 	"math/rand"
@@ -12,7 +11,7 @@ import (
 
 func TestSteeringMovesTowardFood(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	herb := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
@@ -43,7 +42,7 @@ func TestSteeringMovesTowardFood(t *testing.T) {
 
 func TestSteeringPicksNearestFood(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	herb := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
@@ -68,7 +67,7 @@ func TestSteeringPicksNearestFood(t *testing.T) {
 
 func TestSteeringIgnoresWrongFood(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	herb := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
@@ -97,7 +96,7 @@ func TestSteeringIgnoresWrongFood(t *testing.T) {
 
 func TestSteeringDoesNotOverrideFlee(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	herb := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
@@ -119,7 +118,7 @@ func TestSteeringDoesNotOverrideFlee(t *testing.T) {
 
 func TestSteeringRandomWanderHasSpeed(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	herb := addEntity(t, s,
 		components.Position{X: 100, Y: 100},

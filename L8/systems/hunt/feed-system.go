@@ -83,3 +83,25 @@ func Feeding(s *domain.Simulation, dt float64) {
 		}
 	}
 }
+
+func canEat(s *domain.Simulation, predator, prey ecs.Entity) bool {
+	diet, ok := ecs.Get[components.Diet](s.World, predator)
+	if !ok {
+		return false
+	}
+	food, ok := ecs.Get[components.FoodSource](s.World, prey)
+	if !ok {
+		return false
+	}
+	if diet.Plant && food.Plant {
+		return true
+	}
+	if diet.Animal && food.Animal {
+		preyDiet, hasDiet := ecs.Get[components.Diet](s.World, prey)
+		if hasDiet && preyDiet.Animal {
+			return false
+		}
+		return true
+	}
+	return false
+}

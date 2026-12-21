@@ -2,16 +2,13 @@ package hunt
 
 import (
 	"L8/components"
+	"L8/domain"
 	"L8/ecs"
 	"math"
 	"reflect"
 )
 
-// Steering выбирает направление движения для тех, кто не убегает.
-// Если Velocity уже ненулевой (Flee выставил), система не трогает сущность.
-// Иначе: ищем подходящую пищу в радиусе обнаружения; если нашли —
-// движемся к ближайшей; если нет — случайное блуждание с периодической сменой направления.
-func Steering(s *simulation.Simulation, dt float64) {
+func Steering(s *domain.Simulation, dt float64) {
 	entities := s.World.Query(
 		reflect.TypeOf(components.Position{}),
 		reflect.TypeOf(components.Velocity{}),
@@ -31,12 +28,10 @@ func Steering(s *simulation.Simulation, dt float64) {
 			continue
 		}
 
-		// Если Flee уже задал направление — не перезаписываем.
 		if vel.VX != 0 || vel.VY != 0 {
 			continue
 		}
 
-		// Ищем пищу.
 		target, hasTarget := findFood(s, e, pos)
 		if hasTarget {
 			tpos, _ := ecs.Get[components.Position](s.World, target)
@@ -53,7 +48,6 @@ func Steering(s *simulation.Simulation, dt float64) {
 			continue
 		}
 
-		// Случайное блуждание: направление меняется периодически.
 		angle := s.Rand.Float64() * 2 * math.Pi
 		vel = components.Velocity{
 			VX: math.Cos(angle) * mov.Speed,
@@ -64,7 +58,7 @@ func Steering(s *simulation.Simulation, dt float64) {
 }
 
 // findFood ищет ближайшую подходящую пищу в радиусе обнаружения.
-func findFood(s *simulation.Simulation, eater ecs.Entity, pos components.Position) (ecs.Entity, bool) {
+func findFood(s *domain.Simulation, eater ecs.Entity, pos components.Position) (ecs.Entity, bool) {
 	diet, ok := ecs.Get[components.Diet](s.World, eater)
 	if !ok {
 		return 0, false
