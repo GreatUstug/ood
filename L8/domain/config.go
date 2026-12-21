@@ -52,8 +52,8 @@ func DefaultConfig() Config {
 			Renderable: components.Renderable{Shape: components.ShapeTriangle, Size: 12, Color: components.Color{0, 180, 0}},
 		},
 		Herbivore: TemplateConfig{
-			InitialEnergy:  50,
-			MaxEnergy:      100,
+			InitialEnergy:  500,
+			MaxEnergy:      1000,
 			Metabolism:     2,
 			MovementSpeed:  40,
 			EnergyPerMeter: 0.1,
@@ -70,8 +70,8 @@ func DefaultConfig() Config {
 			Renderable: components.Renderable{Shape: components.ShapeSquare, Size: 14, Color: components.Color{220, 200, 0}},
 		},
 		Predator: TemplateConfig{
-			InitialEnergy:  80,
-			MaxEnergy:      150,
+			InitialEnergy:  500,
+			MaxEnergy:      1000,
 			Metabolism:     3,
 			MovementSpeed:  70,
 			EnergyPerMeter: 0.15,
