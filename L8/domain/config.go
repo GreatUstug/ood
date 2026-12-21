@@ -1,4 +1,6 @@
-package model
+package domain
+
+import "L8/components"
 
 type TemplateConfig struct {
 	InitialEnergy      float64
@@ -7,10 +9,10 @@ type TemplateConfig struct {
 	PhotosynthesisRate float64
 	MovementSpeed      float64
 	EnergyPerMeter     float64
-	Diet               Diet
-	Flee               *Flee
-	Reproduction       Reproduction
-	Renderable         Renderable
+	Diet               components.Diet
+	Flee               *components.Flee
+	Reproduction       components.Reproduction
+	Renderable         components.Renderable
 }
 
 type Config struct {
@@ -39,15 +41,15 @@ func DefaultConfig() Config {
 			MaxEnergy:          100,
 			Metabolism:         1,
 			PhotosynthesisRate: 5,
-			Reproduction: Reproduction{
+			Reproduction: components.Reproduction{
 				Threshold:          0.7,
 				Interval:           5,
 				OffspringCount:     2,
 				EnergyPerOffspring: 20,
-				Mode:               ReproduceByDivision,
+				Mode:               components.ReproduceByDivision,
 				MinDistance:        20,
 			},
-			Renderable: Renderable{Shape: ShapeTriangle, Size: 12, Color: Color{0, 180, 0}},
+			Renderable: components.Renderable{Shape: components.ShapeTriangle, Size: 12, Color: components.Color{0, 180, 0}},
 		},
 		Herbivore: TemplateConfig{
 			InitialEnergy:  50,
@@ -55,17 +57,17 @@ func DefaultConfig() Config {
 			Metabolism:     2,
 			MovementSpeed:  40,
 			EnergyPerMeter: 0.1,
-			Diet:           Diet{Plant: true, DetectRadius: 150, EatRadius: 10, EatRate: 20},
-			Flee:           &Flee{DetectRadius: 120, Speed: 60},
-			Reproduction: Reproduction{
+			Diet:           components.Diet{Plant: true, DetectRadius: 150, EatRadius: 10, EatRate: 20},
+			Flee:           &components.Flee{DetectRadius: 120, Speed: 60},
+			Reproduction: components.Reproduction{
 				Threshold:          0.7,
 				Interval:           8,
 				OffspringCount:     1,
 				EnergyPerOffspring: 30,
-				Mode:               ReproduceByBirth,
+				Mode:               components.ReproduceByBirth,
 				MinDistance:        0,
 			},
-			Renderable: Renderable{Shape: ShapeSquare, Size: 14, Color: Color{220, 200, 0}},
+			Renderable: components.Renderable{Shape: components.ShapeSquare, Size: 14, Color: components.Color{220, 200, 0}},
 		},
 		Predator: TemplateConfig{
 			InitialEnergy:  80,
@@ -73,16 +75,16 @@ func DefaultConfig() Config {
 			Metabolism:     3,
 			MovementSpeed:  50,
 			EnergyPerMeter: 0.15,
-			Diet:           Diet{Animal: true, DetectRadius: 180, EatRadius: 12, EatRate: 25},
-			Reproduction: Reproduction{
+			Diet:           components.Diet{Animal: true, DetectRadius: 180, EatRadius: 12, EatRate: 25},
+			Reproduction: components.Reproduction{
 				Threshold:          0.7,
 				Interval:           10,
 				OffspringCount:     1,
 				EnergyPerOffspring: 40,
-				Mode:               ReproduceByBirth,
+				Mode:               components.ReproduceByBirth,
 				MinDistance:        0,
 			},
-			Renderable: Renderable{Shape: ShapeSquare, Size: 16, Color: Color{200, 30, 30}},
+			Renderable: components.Renderable{Shape: components.ShapeSquare, Size: 16, Color: components.Color{200, 30, 30}},
 		},
 	}
 }

@@ -1,22 +1,22 @@
 package energy
 
 import (
+	"L8/components"
 	"L8/ecs"
-	"L8/model"
 	"reflect"
 )
 
-func Photosynthesis(s *model.Simulation, dt float64) {
+func Photosynthesis(s *simulation.Simulation, dt float64) {
 	entities := s.World.Query(
-		reflect.TypeOf(model.Energy{}),
-		reflect.TypeOf(model.Photosynthesis{}),
+		reflect.TypeOf(components.Energy{}),
+		reflect.TypeOf(components.Photosynthesis{}),
 	)
 	for _, e := range entities {
-		en, ok := ecs.Get[model.Energy](s.World, e)
+		en, ok := ecs.Get[components.Energy](s.World, e)
 		if !ok {
 			continue
 		}
-		ps, ok := ecs.Get[model.Photosynthesis](s.World, e)
+		ps, ok := ecs.Get[components.Photosynthesis](s.World, e)
 		if !ok {
 			continue
 		}
@@ -30,17 +30,17 @@ func Photosynthesis(s *model.Simulation, dt float64) {
 	}
 }
 
-func Metabolism(s *model.Simulation, dt float64) {
+func Metabolism(s *simulation.Simulation, dt float64) {
 	entities := s.World.Query(
-		reflect.TypeOf(model.Energy{}),
-		reflect.TypeOf(model.Metabolism{}),
+		reflect.TypeOf(components.Energy{}),
+		reflect.TypeOf(components.Metabolism{}),
 	)
 	for _, e := range entities {
-		en, ok := ecs.Get[model.Energy](s.World, e)
+		en, ok := ecs.Get[components.Energy](s.World, e)
 		if !ok {
 			continue
 		}
-		met, ok := ecs.Get[model.Metabolism](s.World, e)
+		met, ok := ecs.Get[components.Metabolism](s.World, e)
 		if !ok {
 			continue
 		}
@@ -54,10 +54,10 @@ func Metabolism(s *model.Simulation, dt float64) {
 	}
 }
 
-func Death(s *model.Simulation) {
-	entities := s.World.Query(reflect.TypeOf(model.Energy{}))
+func Death(s *simulation.Simulation) {
+	entities := s.World.Query(reflect.TypeOf(components.Energy{}))
 	for _, e := range entities {
-		en, ok := ecs.Get[model.Energy](s.World, e)
+		en, ok := ecs.Get[components.Energy](s.World, e)
 		if !ok {
 			continue
 		}

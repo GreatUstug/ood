@@ -1,8 +1,8 @@
 package hunt
 
 import (
+	"L8/components"
 	"L8/ecs"
-	"L8/model"
 	"math"
 	"reflect"
 )
@@ -11,22 +11,22 @@ import (
 // Если Velocity уже ненулевой (Flee выставил), система не трогает сущность.
 // Иначе: ищем подходящую пищу в радиусе обнаружения; если нашли —
 // движемся к ближайшей; если нет — случайное блуждание с периодической сменой направления.
-func Steering(s *model.Simulation, dt float64) {
+func Steering(s *simulation.Simulation, dt float64) {
 	entities := s.World.Query(
-		reflect.TypeOf(model.Position{}),
-		reflect.TypeOf(model.Velocity{}),
-		reflect.TypeOf(model.Movement{}),
+		reflect.TypeOf(components.Position{}),
+		reflect.TypeOf(components.Velocity{}),
+		reflect.TypeOf(components.Movement{}),
 	)
 	for _, e := range entities {
-		pos, ok := ecs.Get[model.Position](s.World, e)
+		pos, ok := ecs.Get[components.Position](s.World, e)
 		if !ok {
 			continue
 		}
-		vel, ok := ecs.Get[model.Velocity](s.World, e)
+		vel, ok := ecs.Get[components.Velocity](s.World, e)
 		if !ok {
 			continue
 		}
-		mov, ok := ecs.Get[model.Movement](s.World, e)
+		mov, ok := ecs.Get[components.Movement](s.World, e)
 		if !ok {
 			continue
 		}
@@ -39,12 +39,12 @@ func Steering(s *model.Simulation, dt float64) {
 		// Ищем пищу.
 		target, hasTarget := findFood(s, e, pos)
 		if hasTarget {
-			tpos, _ := ecs.Get[model.Position](s.World, target)
+			tpos, _ := ecs.Get[components.Position](s.World, target)
 			dx := tpos.X - pos.X
 			dy := tpos.Y - pos.Y
 			length := math.Hypot(dx, dy)
 			if length > 0 {
-				vel = model.Velocity{
+				vel = components.Velocity{
 					VX: dx / length * mov.Speed,
 					VY: dy / length * mov.Speed,
 				}
@@ -55,7 +55,7 @@ func Steering(s *model.Simulation, dt float64) {
 
 		// Случайное блуждание: направление меняется периодически.
 		angle := s.Rand.Float64() * 2 * math.Pi
-		vel = model.Velocity{
+		vel = components.Velocity{
 			VX: math.Cos(angle) * mov.Speed,
 			VY: math.Sin(angle) * mov.Speed,
 		}
@@ -64,8 +64,8 @@ func Steering(s *model.Simulation, dt float64) {
 }
 
 // findFood ищет ближайшую подходящую пищу в радиусе обнаружения.
-func findFood(s *model.Simulation, eater ecs.Entity, pos model.Position) (ecs.Entity, bool) {
-	diet, ok := ecs.Get[model.Diet](s.World, eater)
+func findFood(s *simulation.Simulation, eater ecs.Entity, pos components.Position) (ecs.Entity, bool) {
+	diet, ok := ecs.Get[components.Diet](s.World, eater)
 	if !ok {
 		return 0, false
 	}
@@ -76,7 +76,7 @@ func findFood(s *model.Simulation, eater ecs.Entity, pos model.Position) (ecs.En
 		if !canEat(s, eater, other) {
 			continue
 		}
-		opos, ok := ecs.Get[model.Position](s.World, other)
+		opos, ok := ecs.Get[components.Position](s.World, other)
 		if !ok {
 			continue
 		}

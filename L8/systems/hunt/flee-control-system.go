@@ -1,24 +1,24 @@
 package hunt
 
 import (
+	"L8/components"
 	"L8/ecs"
-	"L8/model"
 	"math"
 	"reflect"
 )
 
-func Flee(s *model.Simulation, dt float64) {
+func Flee(s *simulation.Simulation, dt float64) {
 	entities := s.World.Query(
-		reflect.TypeOf(model.Position{}),
-		reflect.TypeOf(model.Flee{}),
-		reflect.TypeOf(model.Velocity{}),
+		reflect.TypeOf(components.Position{}),
+		reflect.TypeOf(components.Flee{}),
+		reflect.TypeOf(components.Velocity{}),
 	)
 	for _, e := range entities {
-		pos, ok := ecs.Get[model.Position](s.World, e)
+		pos, ok := ecs.Get[components.Position](s.World, e)
 		if !ok {
 			continue
 		}
-		flee, ok := ecs.Get[model.Flee](s.World, e)
+		flee, ok := ecs.Get[components.Flee](s.World, e)
 		if !ok {
 			continue
 		}
@@ -33,7 +33,7 @@ func Flee(s *model.Simulation, dt float64) {
 			if !canEat(s, other, e) {
 				continue
 			}
-			opos, ok := ecs.Get[model.Position](s.World, other)
+			opos, ok := ecs.Get[components.Position](s.World, other)
 			if !ok {
 				continue
 			}
@@ -75,7 +75,7 @@ func Flee(s *model.Simulation, dt float64) {
 		dx /= length
 		dy /= length
 
-		vel := model.Velocity{
+		vel := components.Velocity{
 			VX: dx * flee.Speed,
 			VY: dy * flee.Speed,
 		}
@@ -85,12 +85,12 @@ func Flee(s *model.Simulation, dt float64) {
 	}
 }
 
-func canEat(s *model.Simulation, predator, prey ecs.Entity) bool {
-	diet, ok := ecs.Get[model.Diet](s.World, predator)
+func canEat(s *simulation.Simulation, predator, prey ecs.Entity) bool {
+	diet, ok := ecs.Get[components.Diet](s.World, predator)
 	if !ok {
 		return false
 	}
-	food, ok := ecs.Get[model.FoodSource](s.World, prey)
+	food, ok := ecs.Get[components.FoodSource](s.World, prey)
 	if !ok {
 		return false
 	}
@@ -98,7 +98,7 @@ func canEat(s *model.Simulation, predator, prey ecs.Entity) bool {
 		return true
 	}
 	if diet.Animal && food.Animal {
-		preyDiet, hasDiet := ecs.Get[model.Diet](s.World, prey)
+		preyDiet, hasDiet := ecs.Get[components.Diet](s.World, prey)
 		if hasDiet && preyDiet.Animal {
 			return false
 		}

@@ -1,8 +1,10 @@
 package render
 
 import (
+	"L8/components"
+	"L8/domain"
+	"L8/domain/simulation"
 	"L8/ecs"
-	"L8/model"
 	"fmt"
 	"image/color"
 	"math"
@@ -19,7 +21,7 @@ type Viewport struct {
 	Scale      float64 // пикселей на метр
 }
 
-func NewViewport(x, y, w, h float64, cfg model.Config) Viewport {
+func NewViewport(x, y, w, h float64, cfg domain.Config) Viewport {
 	scale := math.Min(w/cfg.WorldWidth, h/cfg.WorldHeight)
 	return Viewport{X: x, Y: y, W: w, H: h, Scale: scale}
 }
@@ -35,17 +37,17 @@ func (v Viewport) ScreenToWorld(sx, sy float64) (float64, float64) {
 }
 
 // Draw рисует все сущности с Position и Renderable.
-func Draw(screen *ebiten.Image, s *model.Simulation, vp Viewport) {
+func Draw(screen *ebiten.Image, s *simulation.Simulation, vp Viewport) {
 	entities := s.World.Query(
-		reflect.TypeOf(model.Position{}),
-		reflect.TypeOf(model.Renderable{}),
+		reflect.TypeOf(components.Position{}),
+		reflect.TypeOf(components.Renderable{}),
 	)
 	for _, e := range entities {
-		pos, ok := ecs.Get[model.Position](s.World, e)
+		pos, ok := ecs.Get[components.Position](s.World, e)
 		if !ok {
 			continue
 		}
-		r, ok := ecs.Get[model.Renderable](s.World, e)
+		r, ok := ecs.Get[components.Renderable](s.World, e)
 		if !ok {
 			continue
 		}
@@ -55,28 +57,28 @@ func Draw(screen *ebiten.Image, s *model.Simulation, vp Viewport) {
 
 		col := color.RGBA{r.Color.R, r.Color.G, r.Color.B, 255}
 
-		if _, ok := ecs.Get[model.Photosynthesis](s.World, e); ok {
+		if _, ok := ecs.Get[components.Photosynthesis](s.World, e); ok {
 			col = mix(col, color.RGBA{0, 200, 0, 255}, 0.5)
 		}
-		if diet, ok := ecs.Get[model.Diet](s.World, e); ok && diet.Plant {
+		if diet, ok := ecs.Get[components.Diet](s.World, e); ok && diet.Plant {
 			col = mix(col, color.RGBA{230, 210, 0, 255}, 0.4)
 		}
-		if diet, ok := ecs.Get[model.Diet](s.World, e); ok && diet.Animal {
+		if diet, ok := ecs.Get[components.Diet](s.World, e); ok && diet.Animal {
 			col = mix(col, color.RGBA{220, 30, 30, 255}, 0.5)
 		}
 
 		switch r.Shape {
-		case model.ShapeTriangle:
+		case components.ShapeTriangle:
 			drawTriangle(screen, sx, sy, size, col)
 		default:
 			drawSquare(screen, sx, sy, size, col)
 		}
 
-		if ecs.Has[model.Movement](s.World, e) || r.HasMovementMark {
+		if ecs.Has[components.Movement](s.World, e) || r.HasMovementMark {
 			drawTail(screen, sx, sy, size, col)
 		}
 
-		if en, ok := ecs.Get[model.Energy](s.World, e); ok && en.Max > 0 {
+		if en, ok := ecs.Get[components.Energy](s.World, e); ok && en.Max > 0 {
 			ratio := en.Current / en.Max
 			if ratio < 0 {
 				ratio = 0
@@ -132,13 +134,13 @@ func mix(a, b color.RGBA, t float64) color.RGBA {
 }
 
 // DrawStats рисует статистику в левом верхнем углу.
-func DrawStats(screen *ebiten.Image, s *model.Simulation) {
-	total := len(s.World.Query(reflect.TypeOf(model.Energy{})))
-	photo := len(s.World.Query(reflect.TypeOf(model.Photosynthesis{})))
+func DrawStats(screen *ebiten.Image, s *simulation.Simulation) {
+	total := len(s.World.Query(reflect.TypeOf(components.Energy{})))
+	photo := len(s.World.Query(reflect.TypeOf(components.Photosynthesis{})))
 	plantDiet := 0
 	animalDiet := 0
-	for _, e := range s.World.Query(reflect.TypeOf(model.Diet{})) {
-		d, _ := ecs.Get[model.Diet](s.World, e)
+	for _, e := range s.World.Query(reflect.TypeOf(components.Diet{})) {
+		d, _ := ecs.Get[components.Diet](s.World, e)
 		if d.Plant {
 			plantDiet++
 		}
@@ -146,7 +148,7 @@ func DrawStats(screen *ebiten.Image, s *model.Simulation) {
 			animalDiet++
 		}
 	}
-	movable := len(s.World.Query(reflect.TypeOf(model.Movement{})))
+	movable := len(s.World.Query(reflect.TypeOf(components.Movement{})))
 
 	text := fmt.Sprintf("Time: %.2f s\nTotal: %d\nPhotosynthesis: %d\nPlant diet: %d\nAnimal diet: %d\nMovable: %d",
 		s.Time, total, photo, plantDiet, animalDiet, movable)

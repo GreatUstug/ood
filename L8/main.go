@@ -1,7 +1,8 @@
 package main
 
 import (
-	"L8/model"
+	"L8/domain"
+	"L8/domain/simulation"
 	"L8/render"
 	"L8/systems"
 	"fmt"
@@ -21,7 +22,7 @@ const (
 )
 
 type Game struct {
-	sim       *model.Simulation
+	sim       *simulation.Simulation
 	viewport  render.Viewport
 	paused    bool
 	speedMult float64
@@ -31,17 +32,17 @@ type Game struct {
 }
 
 func NewGame() *Game {
-	cfg := model.DefaultConfig()
-	sim := model.NewSimulation(cfg, rand.New(rand.NewSource(time.Now().UnixNano())))
+	cfg := domain.DefaultConfig()
+	sim := simulation.NewSimulation(cfg, rand.New(rand.NewSource(time.Now().UnixNano())))
 
 	for i := 0; i < 40; i++ {
-		_, _ = model.NewPlant(sim.World, cfg, rand.Float64()*cfg.WorldWidth, rand.Float64()*cfg.WorldHeight)
+		_, _ = domain.NewPlant(sim.World, cfg, rand.Float64()*cfg.WorldWidth, rand.Float64()*cfg.WorldHeight)
 	}
 	for i := 0; i < 15; i++ {
-		_, _ = model.NewHerbivore(sim.World, cfg, rand.Float64()*cfg.WorldWidth, rand.Float64()*cfg.WorldHeight)
+		_, _ = domain.NewHerbivore(sim.World, cfg, rand.Float64()*cfg.WorldWidth, rand.Float64()*cfg.WorldHeight)
 	}
 	for i := 0; i < 5; i++ {
-		_, _ = model.NewPredator(sim.World, cfg, rand.Float64()*cfg.WorldWidth, rand.Float64()*cfg.WorldHeight)
+		_, _ = domain.NewPredator(sim.World, cfg, rand.Float64()*cfg.WorldWidth, rand.Float64()*cfg.WorldHeight)
 	}
 
 	return &Game{
@@ -88,11 +89,11 @@ func (g *Game) Update() error {
 		if wx >= 0 && wx <= g.sim.Cfg.WorldWidth && wy >= 0 && wy <= g.sim.Cfg.WorldHeight {
 			switch g.template {
 			case 0:
-				_, _ = model.NewPlant(g.sim.World, g.sim.Cfg, wx, wy)
+				_, _ = domain.NewPlant(g.sim.World, g.sim.Cfg, wx, wy)
 			case 1:
-				_, _ = model.NewHerbivore(g.sim.World, g.sim.Cfg, wx, wy)
+				_, _ = domain.NewHerbivore(g.sim.World, g.sim.Cfg, wx, wy)
 			case 2:
-				_, _ = model.NewPredator(g.sim.World, g.sim.Cfg, wx, wy)
+				_, _ = domain.NewPredator(g.sim.World, g.sim.Cfg, wx, wy)
 			}
 		}
 	}

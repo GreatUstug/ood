@@ -1,6 +1,7 @@
-package model
+package domain
 
 import (
+	"L8/components"
 	"L8/ecs"
 	"math"
 	"reflect"
@@ -31,9 +32,9 @@ func (s *SpatialIndex) cellOf(x, y float64) cellKey {
 
 func (s *SpatialIndex) Rebuild(w *ecs.World) {
 	s.cells = make(map[cellKey][]ecs.Entity)
-	entities := w.Query(reflect.TypeOf(Position{}))
+	entities := w.Query(reflect.TypeOf(components.Position{}))
 	for _, e := range entities {
-		pos, ok := ecs.Get[Position](w, e)
+		pos, ok := ecs.Get[components.Position](w, e)
 		if !ok {
 			continue
 		}
@@ -61,7 +62,7 @@ func (s *SpatialIndex) QueryRadius(w *ecs.World, x, y, r float64, exclude ecs.En
 				if e == exclude {
 					continue
 				}
-				pos, ok := ecs.Get[Position](w, e)
+				pos, ok := ecs.Get[components.Position](w, e)
 				if !ok {
 					continue
 				}

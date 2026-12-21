@@ -1,14 +1,14 @@
 package systems
 
 import (
-	"L8/model"
+	"L8/domain"
 	"L8/systems/energy"
 	"L8/systems/hunt"
 	"L8/systems/live"
 	"L8/systems/movement"
 )
 
-func Step(s *model.Simulation, dt float64) {
+func Step(s *domain.Simulation, dt float64) {
 	energy.Photosynthesis(s, dt)
 	energy.Metabolism(s, dt)
 	s.Index.Rebuild(s.World)

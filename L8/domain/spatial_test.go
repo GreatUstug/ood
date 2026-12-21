@@ -1,6 +1,7 @@
-package model
+package domain
 
 import (
+	"L8/components"
 	"testing"
 
 	"L8/ecs"
@@ -9,7 +10,7 @@ import (
 func mustAddPos(t *testing.T, w *ecs.World, x, y float64) ecs.Entity {
 	t.Helper()
 	e := w.CreateEntity()
-	if err := ecs.Add(w, e, Position{X: x, Y: y}); err != nil {
+	if err := ecs.Add(w, e, components.Position{X: x, Y: y}); err != nil {
 		t.Fatalf("Add Position: %v", err)
 	}
 	return e
@@ -67,7 +68,7 @@ func TestSpatialIndexActualAfterMove(t *testing.T) {
 		t.Fatalf("до перемещения b далеко, получили %v", got)
 	}
 
-	if err := ecs.Update(w, b, Position{X: 20, Y: 10}); err != nil {
+	if err := ecs.Update(w, b, components.Position{X: 20, Y: 10}); err != nil {
 		t.Fatalf("Update Position: %v", err)
 	}
 	idx.Rebuild(w)

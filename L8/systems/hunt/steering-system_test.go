@@ -1,33 +1,35 @@
 package hunt
 
 import (
+	"L8/components"
+	"L8/domain"
+	"L8/domain/simulation"
 	"L8/ecs"
-	"L8/model"
 	"math"
 	"math/rand"
 	"testing"
 )
 
 func TestSteeringMovesTowardFood(t *testing.T) {
-	cfg := model.DefaultConfig()
-	s := model.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	cfg := domain.DefaultConfig()
+	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	herb := addEntity(t, s,
-		model.Position{X: 100, Y: 100},
-		model.Velocity{},
-		model.Movement{Speed: 40, EnergyPerMeter: 0.1},
-		model.Diet{Plant: true, DetectRadius: 200, EatRadius: 10, EatRate: 20},
-		model.FoodSource{Animal: true},
+		components.Position{X: 100, Y: 100},
+		components.Velocity{},
+		components.Movement{Speed: 40, EnergyPerMeter: 0.1},
+		components.Diet{Plant: true, DetectRadius: 200, EatRadius: 10, EatRate: 20},
+		components.FoodSource{Animal: true},
 	)
 	addEntity(t, s,
-		model.Position{X: 200, Y: 100},
-		model.FoodSource{Plant: true},
+		components.Position{X: 200, Y: 100},
+		components.FoodSource{Plant: true},
 	)
 
 	s.Index.Rebuild(s.World)
 	Steering(s, 1.0)
 
-	vel, _ := ecs.Get[model.Velocity](s.World, herb)
+	vel, _ := ecs.Get[components.Velocity](s.World, herb)
 	if vel.VX <= 0 {
 		t.Fatalf("травоядное должно двигаться вправо к растению, получили %+v", vel)
 	}
@@ -40,52 +42,52 @@ func TestSteeringMovesTowardFood(t *testing.T) {
 }
 
 func TestSteeringPicksNearestFood(t *testing.T) {
-	cfg := model.DefaultConfig()
-	s := model.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	cfg := domain.DefaultConfig()
+	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	herb := addEntity(t, s,
-		model.Position{X: 100, Y: 100},
-		model.Velocity{},
-		model.Movement{Speed: 40, EnergyPerMeter: 0.1},
-		model.Diet{Plant: true, DetectRadius: 300, EatRadius: 10, EatRate: 20},
-		model.FoodSource{Animal: true},
+		components.Position{X: 100, Y: 100},
+		components.Velocity{},
+		components.Movement{Speed: 40, EnergyPerMeter: 0.1},
+		components.Diet{Plant: true, DetectRadius: 300, EatRadius: 10, EatRate: 20},
+		components.FoodSource{Animal: true},
 	)
 	// Ближнее растение слева
-	addEntity(t, s, model.Position{X: 80, Y: 100}, model.FoodSource{Plant: true})
+	addEntity(t, s, components.Position{X: 80, Y: 100}, components.FoodSource{Plant: true})
 	// Дальнее растение справа
-	addEntity(t, s, model.Position{X: 250, Y: 100}, model.FoodSource{Plant: true})
+	addEntity(t, s, components.Position{X: 250, Y: 100}, components.FoodSource{Plant: true})
 
 	s.Index.Rebuild(s.World)
 	Steering(s, 1.0)
 
-	vel, _ := ecs.Get[model.Velocity](s.World, herb)
+	vel, _ := ecs.Get[components.Velocity](s.World, herb)
 	if vel.VX >= 0 {
 		t.Fatalf("должно двигаться влево к ближайшему растению, получили %+v", vel)
 	}
 }
 
 func TestSteeringIgnoresWrongFood(t *testing.T) {
-	cfg := model.DefaultConfig()
-	s := model.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	cfg := domain.DefaultConfig()
+	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	herb := addEntity(t, s,
-		model.Position{X: 100, Y: 100},
-		model.Velocity{},
-		model.Movement{Speed: 40, EnergyPerMeter: 0.1},
-		model.Diet{Plant: true, DetectRadius: 200, EatRadius: 10, EatRate: 20},
-		model.FoodSource{Animal: true},
+		components.Position{X: 100, Y: 100},
+		components.Velocity{},
+		components.Movement{Speed: 40, EnergyPerMeter: 0.1},
+		components.Diet{Plant: true, DetectRadius: 200, EatRadius: 10, EatRate: 20},
+		components.FoodSource{Animal: true},
 	)
 	// Рядом хищник — не пища для травоядного
 	addEntity(t, s,
-		model.Position{X: 120, Y: 100},
-		model.FoodSource{Animal: true},
-		model.Diet{Animal: true},
+		components.Position{X: 120, Y: 100},
+		components.FoodSource{Animal: true},
+		components.Diet{Animal: true},
 	)
 
 	s.Index.Rebuild(s.World)
 	Steering(s, 1.0)
 
-	vel, _ := ecs.Get[model.Velocity](s.World, herb)
+	vel, _ := ecs.Get[components.Velocity](s.World, herb)
 	// Должно быть случайное блуждание, а не движение к хищнику.
 	// Проверяем, что скорость ненулевая и равна Movement.Speed.
 	if math.Abs(math.Hypot(vel.VX, vel.VY)-40) > 1e-9 {
@@ -94,43 +96,43 @@ func TestSteeringIgnoresWrongFood(t *testing.T) {
 }
 
 func TestSteeringDoesNotOverrideFlee(t *testing.T) {
-	cfg := model.DefaultConfig()
-	s := model.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	cfg := domain.DefaultConfig()
+	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	herb := addEntity(t, s,
-		model.Position{X: 100, Y: 100},
-		model.Velocity{VX: -50, VY: 0}, // Flee уже задал
-		model.Movement{Speed: 40, EnergyPerMeter: 0.1},
-		model.Diet{Plant: true, DetectRadius: 200, EatRadius: 10, EatRate: 20},
-		model.FoodSource{Animal: true},
+		components.Position{X: 100, Y: 100},
+		components.Velocity{VX: -50, VY: 0}, // Flee уже задал
+		components.Movement{Speed: 40, EnergyPerMeter: 0.1},
+		components.Diet{Plant: true, DetectRadius: 200, EatRadius: 10, EatRate: 20},
+		components.FoodSource{Animal: true},
 	)
-	addEntity(t, s, model.Position{X: 200, Y: 100}, model.FoodSource{Plant: true})
+	addEntity(t, s, components.Position{X: 200, Y: 100}, components.FoodSource{Plant: true})
 
 	s.Index.Rebuild(s.World)
 	Steering(s, 1.0)
 
-	vel, _ := ecs.Get[model.Velocity](s.World, herb)
+	vel, _ := ecs.Get[components.Velocity](s.World, herb)
 	if vel.VX != -50 || vel.VY != 0 {
 		t.Fatalf("Steering не должен перезаписывать решение Flee, получили %+v", vel)
 	}
 }
 
 func TestSteeringRandomWanderHasSpeed(t *testing.T) {
-	cfg := model.DefaultConfig()
-	s := model.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	cfg := domain.DefaultConfig()
+	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	herb := addEntity(t, s,
-		model.Position{X: 100, Y: 100},
-		model.Velocity{},
-		model.Movement{Speed: 40, EnergyPerMeter: 0.1},
-		model.Diet{Plant: true, DetectRadius: 50, EatRadius: 10, EatRate: 20},
-		model.FoodSource{Animal: true},
+		components.Position{X: 100, Y: 100},
+		components.Velocity{},
+		components.Movement{Speed: 40, EnergyPerMeter: 0.1},
+		components.Diet{Plant: true, DetectRadius: 50, EatRadius: 10, EatRate: 20},
+		components.FoodSource{Animal: true},
 	)
 
 	s.Index.Rebuild(s.World)
 	Steering(s, 1.0)
 
-	vel, _ := ecs.Get[model.Velocity](s.World, herb)
+	vel, _ := ecs.Get[components.Velocity](s.World, herb)
 	speed := math.Hypot(vel.VX, vel.VY)
 	if math.Abs(speed-40) > 1e-9 {
 		t.Fatalf("случайное блуждание должно иметь скорость Movement.Speed, получили %v", speed)

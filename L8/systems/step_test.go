@@ -1,13 +1,15 @@
-package model
+package systems
 
 import (
 	"math/rand"
 	"testing"
+
+	"L8/domain"
 )
 
 func TestTimeAdvancesByDT(t *testing.T) {
-	cfg := DefaultConfig()
-	sim := NewSimulation(cfg, rand.New(rand.NewSource(42)))
+	cfg := domain.DefaultConfig()
+	sim := domain.NewSimulation(cfg, rand.New(rand.NewSource(42)))
 
 	if sim.Time != 0 {
 		t.Fatalf("начальное время должно быть 0, получили %v", sim.Time)
@@ -15,7 +17,7 @@ func TestTimeAdvancesByDT(t *testing.T) {
 
 	const steps = 10
 	for i := 0; i < steps; i++ {
-		sim.Step(cfg.DT)
+		Step(sim, cfg.DT)
 	}
 
 	want := float64(steps) * cfg.DT
@@ -25,37 +27,37 @@ func TestTimeAdvancesByDT(t *testing.T) {
 }
 
 func TestStepWithEntitiesDoesNotPanic(t *testing.T) {
-	cfg := DefaultConfig()
-	sim := NewSimulation(cfg, rand.New(rand.NewSource(42)))
+	cfg := domain.DefaultConfig()
+	sim := domain.NewSimulation(cfg, rand.New(rand.NewSource(42)))
 
-	if _, err := NewPlant(sim.World, cfg, 100, 100); err != nil {
+	if _, err := domain.NewPlant(sim.World, cfg, 100, 100); err != nil {
 		t.Fatalf("NewPlant: %v", err)
 	}
-	if _, err := NewHerbivore(sim.World, cfg, 200, 200); err != nil {
+	if _, err := domain.NewHerbivore(sim.World, cfg, 200, 200); err != nil {
 		t.Fatalf("NewHerbivore: %v", err)
 	}
-	if _, err := NewPredator(sim.World, cfg, 300, 300); err != nil {
+	if _, err := domain.NewPredator(sim.World, cfg, 300, 300); err != nil {
 		t.Fatalf("NewPredator: %v", err)
 	}
 
 	for i := 0; i < 5; i++ {
-		sim.Step(cfg.DT)
+		Step(sim, cfg.DT)
 	}
 }
 
 func TestDeterministicWithSameSeed(t *testing.T) {
-	cfg := DefaultConfig()
+	cfg := domain.DefaultConfig()
 
 	run := func() float64 {
-		sim := NewSimulation(cfg, rand.New(rand.NewSource(123)))
-		if _, err := NewPlant(sim.World, cfg, 100, 100); err != nil {
+		sim := domain.NewSimulation(cfg, rand.New(rand.NewSource(123)))
+		if _, err := domain.NewPlant(sim.World, cfg, 100, 100); err != nil {
 			t.Fatalf("NewPlant: %v", err)
 		}
-		if _, err := NewHerbivore(sim.World, cfg, 200, 200); err != nil {
+		if _, err := domain.NewHerbivore(sim.World, cfg, 200, 200); err != nil {
 			t.Fatalf("NewHerbivore: %v", err)
 		}
 		for i := 0; i < 20; i++ {
-			sim.Step(cfg.DT)
+			Step(sim, cfg.DT)
 		}
 		return sim.Time
 	}

@@ -1,31 +1,31 @@
 package hunt
 
 import (
+	"L8/components"
 	"reflect"
 
 	"L8/ecs"
-	"L8/model"
 )
 
-func Feeding(s *model.Simulation, dt float64) {
+func Feeding(s *simulation.Simulation, dt float64) {
 	eaters := s.World.Query(
-		reflect.TypeOf(model.Position{}),
-		reflect.TypeOf(model.Diet{}),
-		reflect.TypeOf(model.Energy{}),
+		reflect.TypeOf(components.Position{}),
+		reflect.TypeOf(components.Diet{}),
+		reflect.TypeOf(components.Energy{}),
 	)
 	for _, eater := range eaters {
 		if s.World.IsDead(eater) {
 			continue
 		}
-		pos, ok := ecs.Get[model.Position](s.World, eater)
+		pos, ok := ecs.Get[components.Position](s.World, eater)
 		if !ok {
 			continue
 		}
-		diet, ok := ecs.Get[model.Diet](s.World, eater)
+		diet, ok := ecs.Get[components.Diet](s.World, eater)
 		if !ok {
 			continue
 		}
-		eaterEnergy, ok := ecs.Get[model.Energy](s.World, eater)
+		eaterEnergy, ok := ecs.Get[components.Energy](s.World, eater)
 		if !ok {
 			continue
 		}
@@ -46,7 +46,7 @@ func Feeding(s *model.Simulation, dt float64) {
 			if !canEat(s, eater, prey) {
 				continue
 			}
-			preyEnergy, ok := ecs.Get[model.Energy](s.World, prey)
+			preyEnergy, ok := ecs.Get[components.Energy](s.World, prey)
 			if !ok {
 				continue
 			}

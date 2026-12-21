@@ -1,33 +1,33 @@
 package live
 
 import (
+	"L8/components"
 	"math"
 	"reflect"
 
 	"L8/ecs"
-	"L8/model"
 )
 
 // Reproduction обрабатывает размножение и мутации.
-func Reproduction(s *model.Simulation, dt float64) {
+func Reproduction(s *simulation.Simulation, dt float64) {
 	entities := s.World.Query(
-		reflect.TypeOf(model.Position{}),
-		reflect.TypeOf(model.Energy{}),
-		reflect.TypeOf(model.Reproduction{}),
+		reflect.TypeOf(components.Position{}),
+		reflect.TypeOf(components.Energy{}),
+		reflect.TypeOf(components.Reproduction{}),
 	)
 	for _, parent := range entities {
 		if s.World.IsDead(parent) {
 			continue
 		}
-		pos, ok := ecs.Get[model.Position](s.World, parent)
+		pos, ok := ecs.Get[components.Position](s.World, parent)
 		if !ok {
 			continue
 		}
-		en, ok := ecs.Get[model.Energy](s.World, parent)
+		en, ok := ecs.Get[components.Energy](s.World, parent)
 		if !ok {
 			continue
 		}
-		rep, ok := ecs.Get[model.Reproduction](s.World, parent)
+		rep, ok := ecs.Get[components.Reproduction](s.World, parent)
 		if !ok {
 			continue
 		}
@@ -43,7 +43,7 @@ func Reproduction(s *model.Simulation, dt float64) {
 		}
 
 		totalNeeded := rep.EnergyPerOffspring * float64(rep.OffspringCount)
-		if rep.Mode == model.ReproduceByBirth && en.Current < totalNeeded {
+		if rep.Mode == components.ReproduceByBirth && en.Current < totalNeeded {
 			continue
 		}
 
@@ -53,7 +53,7 @@ func Reproduction(s *model.Simulation, dt float64) {
 		}
 
 		var childEnergy float64
-		if rep.Mode == model.ReproduceByDivision {
+		if rep.Mode == components.ReproduceByDivision {
 			childEnergy = en.Current / float64(rep.OffspringCount)
 		} else {
 			childEnergy = rep.EnergyPerOffspring
@@ -67,7 +67,7 @@ func Reproduction(s *model.Simulation, dt float64) {
 			applyMutation(s, child)
 		}
 
-		if rep.Mode == model.ReproduceByDivision {
+		if rep.Mode == components.ReproduceByDivision {
 			s.World.DestroyEntity(parent)
 		} else {
 			en.Current -= totalNeeded
@@ -84,8 +84,8 @@ func Reproduction(s *model.Simulation, dt float64) {
 
 // findOffspringPositions ищет позиции для потомков в пределах MinDistance вокруг родителя.
 // При неудаче возвращает false — размножение откладывается без траты энергии.
-func findOffspringPositions(s *model.Simulation, parent ecs.Entity, pos model.Position, rep model.Reproduction) ([]model.Position, bool) {
-	positions := make([]model.Position, 0, rep.OffspringCount)
+func findOffspringPositions(s *simulation.Simulation, parent ecs.Entity, pos components.Position, rep components.Reproduction) ([]components.Position, bool) {
+	positions := make([]components.Position, 0, rep.OffspringCount)
 	const maxAttempts = 20
 
 	for i := 0; i < rep.OffspringCount; i++ {
@@ -103,7 +103,7 @@ func findOffspringPositions(s *model.Simulation, parent ecs.Entity, pos model.Po
 				continue
 			}
 
-			positions = append(positions, model.Position{X: x, Y: y})
+			positions = append(positions, components.Position{X: x, Y: y})
 			found = true
 			break
 		}
@@ -116,7 +116,7 @@ func findOffspringPositions(s *model.Simulation, parent ecs.Entity, pos model.Po
 
 // positionIsFree проверяет, что в точке (x,y) нет других растений
 // и уже размещённых потомков ближе minDist.
-func positionIsFree(s *model.Simulation, parent ecs.Entity, x, y, minDist float64, placed []model.Position) bool {
+func positionIsFree(s *simulation.Simulation, parent ecs.Entity, x, y, minDist float64, placed []components.Position) bool {
 	for _, p := range placed {
 		if math.Hypot(p.X-x, p.Y-y) < minDist {
 			return false
@@ -124,11 +124,11 @@ func positionIsFree(s *model.Simulation, parent ecs.Entity, x, y, minDist float6
 	}
 	candidates := s.Index.QueryRadius(s.World, x, y, minDist, parent)
 	for _, other := range candidates {
-		food, ok := ecs.Get[model.FoodSource](s.World, other)
+		food, ok := ecs.Get[components.FoodSource](s.World, other)
 		if !ok || !food.Plant {
 			continue
 		}
-		opos, ok := ecs.Get[model.Position](s.World, other)
+		opos, ok := ecs.Get[components.Position](s.World, other)
 		if !ok {
 			continue
 		}
@@ -141,62 +141,62 @@ func positionIsFree(s *model.Simulation, parent ecs.Entity, x, y, minDist float6
 
 // cloneEntityWithEnergy создаёт потомка с компонентами родителя.
 // Position, Energy, Velocity, LastTime и визуальные признаки инициализируются заново.
-func cloneEntityWithEnergy(s *model.Simulation, parent ecs.Entity, pos model.Position, energy float64) (ecs.Entity, error) {
+func cloneEntityWithEnergy(s *simulation.Simulation, parent ecs.Entity, pos components.Position, energy float64) (ecs.Entity, error) {
 	child := s.World.CreateEntity()
 
-	parentEnergy, _ := ecs.Get[model.Energy](s.World, parent)
+	parentEnergy, _ := ecs.Get[components.Energy](s.World, parent)
 
-	if v, ok := ecs.Get[model.Metabolism](s.World, parent); ok {
+	if v, ok := ecs.Get[components.Metabolism](s.World, parent); ok {
 		_ = ecs.Add(s.World, child, v)
 	}
-	if v, ok := ecs.Get[model.Photosynthesis](s.World, parent); ok {
+	if v, ok := ecs.Get[components.Photosynthesis](s.World, parent); ok {
 		_ = ecs.Add(s.World, child, v)
 	}
-	if v, ok := ecs.Get[model.FoodSource](s.World, parent); ok {
+	if v, ok := ecs.Get[components.FoodSource](s.World, parent); ok {
 		_ = ecs.Add(s.World, child, v)
 	}
-	if v, ok := ecs.Get[model.Diet](s.World, parent); ok {
+	if v, ok := ecs.Get[components.Diet](s.World, parent); ok {
 		_ = ecs.Add(s.World, child, v)
 	}
-	if v, ok := ecs.Get[model.Flee](s.World, parent); ok {
+	if v, ok := ecs.Get[components.Flee](s.World, parent); ok {
 		_ = ecs.Add(s.World, child, v)
 	}
-	if v, ok := ecs.Get[model.Movement](s.World, parent); ok {
+	if v, ok := ecs.Get[components.Movement](s.World, parent); ok {
 		_ = ecs.Add(s.World, child, v)
 	}
-	if _, ok := ecs.Get[model.Velocity](s.World, parent); ok {
-		_ = ecs.Add(s.World, child, model.Velocity{})
+	if _, ok := ecs.Get[components.Velocity](s.World, parent); ok {
+		_ = ecs.Add(s.World, child, components.Velocity{})
 	}
-	if v, ok := ecs.Get[model.Renderable](s.World, parent); ok {
+	if v, ok := ecs.Get[components.Renderable](s.World, parent); ok {
 		_ = ecs.Add(s.World, child, v)
 	}
-	if v, ok := ecs.Get[model.Reproduction](s.World, parent); ok {
+	if v, ok := ecs.Get[components.Reproduction](s.World, parent); ok {
 		v.LastTime = s.Time
 		_ = ecs.Add(s.World, child, v)
 	}
 
 	_ = ecs.Add(s.World, child, pos)
-	_ = ecs.Add(s.World, child, model.Energy{Current: energy, Max: parentEnergy.Max})
+	_ = ecs.Add(s.World, child, components.Energy{Current: energy, Max: parentEnergy.Max})
 
 	return child, nil
 }
 
 // applyMutation с заданной вероятностью добавляет потомку новую способность.
 // Родитель не мутирует.
-func applyMutation(s *model.Simulation, child ecs.Entity) {
+func applyMutation(s *simulation.Simulation, child ecs.Entity) {
 	if s.Rand.Float64() >= s.Cfg.MutationChance {
 		return
 	}
 
-	food, hasFood := ecs.Get[model.FoodSource](s.World, child)
+	food, hasFood := ecs.Get[components.FoodSource](s.World, child)
 	if hasFood && food.Plant {
-		if !ecs.Has[model.Movement](s.World, child) {
-			_ = ecs.Add(s.World, child, model.Movement{
+		if !ecs.Has[components.Movement](s.World, child) {
+			_ = ecs.Add(s.World, child, components.Movement{
 				Speed:          s.Cfg.MutationMoveSpeed,
 				EnergyPerMeter: s.Cfg.MutationEnergyPerMeter,
 			})
-			_ = ecs.Add(s.World, child, model.Velocity{})
-			if r, ok := ecs.Get[model.Renderable](s.World, child); ok {
+			_ = ecs.Add(s.World, child, components.Velocity{})
+			if r, ok := ecs.Get[components.Renderable](s.World, child); ok {
 				r.HasMovementMark = true
 				_ = ecs.Update(s.World, child, r)
 			}
