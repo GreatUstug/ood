@@ -17,7 +17,7 @@ func Step(s *domain.Simulation, dt float64) {
 	movement.Movement(s, dt)
 	s.Index.Rebuild(s.World)
 	hunt.Feeding(s, dt)
-	live.Reproduction(s, dt)
+	live.Reproduction(s)
 	energy.Death(s)
 	s.World.Flush()
 	s.Time += dt

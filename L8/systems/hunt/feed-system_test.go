@@ -196,7 +196,7 @@ func TestFeedingRespectsEatRateBudget(t *testing.T) {
 	addEntity(t, s, components.Position{X: 95, Y: 100}, components.Energy{Current: 50, Max: 100}, components.FoodSource{Plant: true})
 
 	s.Index.Rebuild(s.World)
-	Feeding(s, 1.0) // бюджет 10, суммарно не больше 10
+	Feeding(s, 1.0)
 
 	en, _ := ecs.Get[components.Energy](s.World, eater)
 	if math.Abs(en.Current-10) > 1e-9 {

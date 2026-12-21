@@ -3,7 +3,6 @@ package live
 import (
 	"L8/components"
 	"L8/domain"
-	"L8/domain/simulation"
 	"L8/ecs"
 	"L8/systems/movement"
 	"math"
@@ -14,7 +13,7 @@ import (
 
 func TestReproductionRequiresThreshold(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	parent := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
@@ -26,9 +25,8 @@ func TestReproductionRequiresThreshold(t *testing.T) {
 		components.FoodSource{Plant: true},
 	)
 
-	Reproduction(s, 1.0)
+	Reproduction(s)
 
-	// Потомков быть не должно.
 	all := s.World.Query(reflect.TypeOf(components.Energy{}))
 	if len(all) != 1 || all[0] != parent {
 		t.Fatalf("при энергии ниже порога потомков быть не должно, получили %v", all)
@@ -37,7 +35,7 @@ func TestReproductionRequiresThreshold(t *testing.T) {
 
 func TestReproductionByBirthKeepsParent(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	parent := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
@@ -50,7 +48,7 @@ func TestReproductionByBirthKeepsParent(t *testing.T) {
 		components.Renderable{Shape: components.ShapeTriangle, Size: 12},
 	)
 
-	Reproduction(s, 1.0)
+	Reproduction(s)
 
 	all := s.World.Query(reflect.TypeOf(components.Energy{}))
 	if len(all) != 2 {
@@ -67,7 +65,7 @@ func TestReproductionByBirthKeepsParent(t *testing.T) {
 
 func TestReproductionByDivisionRemovesParent(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	parent := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
@@ -81,7 +79,7 @@ func TestReproductionByDivisionRemovesParent(t *testing.T) {
 		components.Renderable{Shape: components.ShapeTriangle, Size: 12},
 	)
 
-	Reproduction(s, 1.0)
+	Reproduction(s)
 	s.World.Flush()
 
 	if ecs.Has[components.Energy](s.World, parent) {
@@ -103,8 +101,8 @@ func TestReproductionByDivisionRemovesParent(t *testing.T) {
 
 func TestReproductionMutationAddsMovement(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	cfg.MutationChance = 1.0 // гарантированная мутация
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	cfg.MutationChance = 1.0
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	parent := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
@@ -117,7 +115,7 @@ func TestReproductionMutationAddsMovement(t *testing.T) {
 		components.Renderable{Shape: components.ShapeTriangle, Size: 12},
 	)
 
-	Reproduction(s, 1.0)
+	Reproduction(s)
 
 	all := s.World.Query(reflect.TypeOf(components.Energy{}))
 	var child ecs.Entity
@@ -135,11 +133,10 @@ func TestReproductionMutationAddsMovement(t *testing.T) {
 	if !ecs.Has[components.Velocity](s.World, child) {
 		t.Fatal("у потомка должен быть Velocity")
 	}
-	// Родитель не мутирует.
 	if ecs.Has[components.Movement](s.World, parent) {
 		t.Fatal("родитель не должен мутировать")
 	}
-	// Визуальный признак обновлён.
+
 	r, _ := ecs.Get[components.Renderable](s.World, child)
 	if !r.HasMovementMark {
 		t.Fatal("у потомка должен быть признак движения в Renderable")
@@ -149,7 +146,7 @@ func TestReproductionMutationAddsMovement(t *testing.T) {
 func TestMutatedPlantParticipatesInMovement(t *testing.T) {
 	cfg := domain.DefaultConfig()
 	cfg.MutationChance = 1.0
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	parent := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
@@ -162,7 +159,7 @@ func TestMutatedPlantParticipatesInMovement(t *testing.T) {
 		components.Renderable{Shape: components.ShapeTriangle, Size: 12},
 	)
 
-	Reproduction(s, 1.0)
+	Reproduction(s)
 
 	all := s.World.Query(reflect.TypeOf(components.Energy{}))
 	var child ecs.Entity
@@ -175,7 +172,6 @@ func TestMutatedPlantParticipatesInMovement(t *testing.T) {
 		t.Fatal("потомок не создан")
 	}
 
-	// Задаём скорость и двигаем — Movement должен обработать потомка.
 	_ = ecs.Update(s.World, child, components.Velocity{VX: 10, VY: 0})
 	before, _ := ecs.Get[components.Position](s.World, child)
 

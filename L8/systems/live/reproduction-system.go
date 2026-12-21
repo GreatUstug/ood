@@ -2,14 +2,14 @@ package live
 
 import (
 	"L8/components"
+	"L8/domain"
 	"math"
 	"reflect"
 
 	"L8/ecs"
 )
 
-// Reproduction обрабатывает размножение и мутации.
-func Reproduction(s *simulation.Simulation, dt float64) {
+func Reproduction(s *domain.Simulation) {
 	entities := s.World.Query(
 		reflect.TypeOf(components.Position{}),
 		reflect.TypeOf(components.Energy{}),
@@ -83,8 +83,8 @@ func Reproduction(s *simulation.Simulation, dt float64) {
 }
 
 // findOffspringPositions ищет позиции для потомков в пределах MinDistance вокруг родителя.
-// При неудаче возвращает false — размножение откладывается без траты энергии.
-func findOffspringPositions(s *simulation.Simulation, parent ecs.Entity, pos components.Position, rep components.Reproduction) ([]components.Position, bool) {
+// При неудаче возвращает false —-размножение откладывается без траты энергии.
+func findOffspringPositions(s *domain.Simulation, parent ecs.Entity, pos components.Position, rep components.Reproduction) ([]components.Position, bool) {
 	positions := make([]components.Position, 0, rep.OffspringCount)
 	const maxAttempts = 20
 
@@ -116,7 +116,7 @@ func findOffspringPositions(s *simulation.Simulation, parent ecs.Entity, pos com
 
 // positionIsFree проверяет, что в точке (x,y) нет других растений
 // и уже размещённых потомков ближе minDist.
-func positionIsFree(s *simulation.Simulation, parent ecs.Entity, x, y, minDist float64, placed []components.Position) bool {
+func positionIsFree(s *domain.Simulation, parent ecs.Entity, x, y, minDist float64, placed []components.Position) bool {
 	for _, p := range placed {
 		if math.Hypot(p.X-x, p.Y-y) < minDist {
 			return false
@@ -141,7 +141,7 @@ func positionIsFree(s *simulation.Simulation, parent ecs.Entity, x, y, minDist f
 
 // cloneEntityWithEnergy создаёт потомка с компонентами родителя.
 // Position, Energy, Velocity, LastTime и визуальные признаки инициализируются заново.
-func cloneEntityWithEnergy(s *simulation.Simulation, parent ecs.Entity, pos components.Position, energy float64) (ecs.Entity, error) {
+func cloneEntityWithEnergy(s *domain.Simulation, parent ecs.Entity, pos components.Position, energy float64) (ecs.Entity, error) {
 	child := s.World.CreateEntity()
 
 	parentEnergy, _ := ecs.Get[components.Energy](s.World, parent)
@@ -183,7 +183,7 @@ func cloneEntityWithEnergy(s *simulation.Simulation, parent ecs.Entity, pos comp
 
 // applyMutation с заданной вероятностью добавляет потомку новую способность.
 // Родитель не мутирует.
-func applyMutation(s *simulation.Simulation, child ecs.Entity) {
+func applyMutation(s *domain.Simulation, child ecs.Entity) {
 	if s.Rand.Float64() >= s.Cfg.MutationChance {
 		return
 	}

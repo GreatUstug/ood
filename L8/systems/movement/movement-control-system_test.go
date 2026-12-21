@@ -3,7 +3,6 @@ package movement
 import (
 	"L8/components"
 	"L8/domain"
-	"L8/domain/simulation"
 	"L8/ecs"
 	"math"
 	"math/rand"
@@ -12,7 +11,7 @@ import (
 
 func TestMovementUpdatesPosition(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	e := s.World.CreateEntity()
 	if err := ecs.Add(s.World, e, components.Position{X: 100, Y: 100}); err != nil {
@@ -35,7 +34,7 @@ func TestMovementUpdatesPosition(t *testing.T) {
 
 func TestMovementSpendsEnergyPerMeter(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	e := s.World.CreateEntity()
 	if err := ecs.Add(s.World, e, components.Position{X: 0, Y: 0}); err != nil {
@@ -61,7 +60,7 @@ func TestMovementSpendsEnergyPerMeter(t *testing.T) {
 
 func TestMovementEnergyNotNegative(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	e := s.World.CreateEntity()
 	if err := ecs.Add(s.World, e, components.Position{X: 0, Y: 0}); err != nil {
@@ -90,7 +89,7 @@ func TestMovementEnergyNotNegative(t *testing.T) {
 
 func TestMovementClampsToWorldBounds(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	cases := []struct {
 		name  string
@@ -130,7 +129,7 @@ func TestMovementClampsToWorldBounds(t *testing.T) {
 
 func TestMovementCapsSpeed(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	e := s.World.CreateEntity()
 	if err := ecs.Add(s.World, e, components.Position{X: 0, Y: 0}); err != nil {
@@ -143,7 +142,7 @@ func TestMovementCapsSpeed(t *testing.T) {
 		t.Fatalf("Add Movement: %v", err)
 	}
 
-	Movement(s, 1.0) // максимум 10 метров
+	Movement(s, 1.0)
 
 	pos, _ := ecs.Get[components.Position](s.World, e)
 	if math.Abs(pos.X-10) > 1e-9 {
@@ -153,7 +152,7 @@ func TestMovementCapsSpeed(t *testing.T) {
 
 func TestMovementZeroVelocityNoEnergySpent(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	e := s.World.CreateEntity()
 	if err := ecs.Add(s.World, e, components.Position{X: 50, Y: 50}); err != nil {
