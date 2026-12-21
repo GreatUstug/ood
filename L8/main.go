@@ -2,7 +2,6 @@ package main
 
 import (
 	"L8/domain"
-	"L8/domain/simulation"
 	"L8/render"
 	"L8/systems"
 	"fmt"
@@ -22,18 +21,18 @@ const (
 )
 
 type Game struct {
-	sim       *simulation.Simulation
+	sim       *domain.Simulation
 	viewport  render.Viewport
 	paused    bool
 	speedMult float64
 	accum     float64
 	lastTime  time.Time
-	template  int // 0 plant, 1 herbivore, 2 predator
+	template  int
 }
 
 func NewGame() *Game {
 	cfg := domain.DefaultConfig()
-	sim := simulation.NewSimulation(cfg, rand.New(rand.NewSource(time.Now().UnixNano())))
+	sim := domain.NewSimulation(cfg, rand.New(rand.NewSource(time.Now().UnixNano())))
 
 	for i := 0; i < 40; i++ {
 		_, _ = domain.NewPlant(sim.World, cfg, rand.Float64()*cfg.WorldWidth, rand.Float64()*cfg.WorldHeight)

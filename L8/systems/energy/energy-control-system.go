@@ -2,11 +2,12 @@ package energy
 
 import (
 	"L8/components"
+	"L8/domain"
 	"L8/ecs"
 	"reflect"
 )
 
-func Photosynthesis(s *simulation.Simulation, dt float64) {
+func Photosynthesis(s *domain.Simulation, dt float64) {
 	entities := s.World.Query(
 		reflect.TypeOf(components.Energy{}),
 		reflect.TypeOf(components.Photosynthesis{}),
@@ -30,7 +31,7 @@ func Photosynthesis(s *simulation.Simulation, dt float64) {
 	}
 }
 
-func Metabolism(s *simulation.Simulation, dt float64) {
+func Metabolism(s *domain.Simulation, dt float64) {
 	entities := s.World.Query(
 		reflect.TypeOf(components.Energy{}),
 		reflect.TypeOf(components.Metabolism{}),
@@ -54,7 +55,7 @@ func Metabolism(s *simulation.Simulation, dt float64) {
 	}
 }
 
-func Death(s *simulation.Simulation) {
+func Death(s *domain.Simulation) {
 	entities := s.World.Query(reflect.TypeOf(components.Energy{}))
 	for _, e := range entities {
 		en, ok := ecs.Get[components.Energy](s.World, e)

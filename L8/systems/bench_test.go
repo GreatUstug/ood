@@ -2,15 +2,14 @@ package systems
 
 import (
 	"L8/domain"
-	"L8/domain/simulation"
 	"math/rand"
 	"testing"
 )
 
-func setupSim(n int) *simulation.Simulation {
+func setupSim(n int) *domain.Simulation {
 	cfg := domain.DefaultConfig()
 	cfg.MutationChance = 0
-	sim := simulation.NewSimulation(cfg, rand.New(rand.NewSource(42)))
+	sim := domain.NewSimulation(cfg, rand.New(rand.NewSource(42)))
 
 	for i := 0; i < n; i++ {
 		x := rand.Float64() * cfg.WorldWidth

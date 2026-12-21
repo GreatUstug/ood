@@ -2,7 +2,6 @@ package energy
 
 import (
 	"L8/components"
-	"L8/domain/simulation"
 	"math"
 	"math/rand"
 	"reflect"
@@ -16,9 +15,9 @@ func almostEqual(a, b float64) bool {
 	return math.Abs(a-b) < 1e-9
 }
 
-func newTestSim() *simulation.Simulation {
+func newTestSim() *domain.Simulation {
 	cfg := domain.DefaultConfig()
-	return simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	return domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 }
 
 func TestPhotosynthesisIncreasesEnergy(t *testing.T) {
