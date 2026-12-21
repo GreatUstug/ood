@@ -8,25 +8,25 @@ import (
 	"L7/services"
 )
 
-type InviteGuestService struct {
+type GuestService struct {
 	events      contracts.EventQueryService
 	identity    contracts.IdentityProvider
 	invitations contracts.InvitationRepo
 }
 
-func NewInviteGuestService(
+func NewGuestService(
 	events contracts.EventQueryService,
 	identity contracts.IdentityProvider,
 	invitations contracts.InvitationRepo,
-) *InviteGuestService {
-	return &InviteGuestService{
+) *GuestService {
+	return &GuestService{
 		events:      events,
 		identity:    identity,
 		invitations: invitations,
 	}
 }
 
-func (s *InviteGuestService) Execute(eventID domain.EventID, email string) (*invitation.Invitation, error) {
+func (s *GuestService) InviteGuest(eventID domain.EventID, email string) (*invitation.Invitation, error) {
 	currentUserID, currentEmail := s.identity.CurrentUser()
 	ref, err := s.events.GetEventRef(eventID)
 	if err != nil {

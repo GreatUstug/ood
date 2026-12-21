@@ -65,8 +65,8 @@ func TestInviteGuestService(t *testing.T) {
 				"event-1": tt.eventRef,
 			}}
 
-			service := NewInviteGuestService(eventQuery, identity, repo)
-			inv, err := service.Execute("event-1", tt.targetEmail)
+			service := NewGuestService(eventQuery, identity, repo)
+			inv, err := service.InviteGuest("event-1", tt.targetEmail)
 
 			if tt.expectedError != nil {
 				require.Error(t, err)
@@ -92,12 +92,12 @@ func TestInviteGuest_Idempotent(t *testing.T) {
 		"event-1": {ID: "event-1", OrganizerID: organizerID, State: access.StatusActive},
 	}}
 
-	service := NewInviteGuestService(eventQuery, identity, repo)
+	service := NewGuestService(eventQuery, identity, repo)
 
-	inv1, err := service.Execute("event-1", "guest@example.com")
+	inv1, err := service.InviteGuest("event-1", "guest@example.com")
 	require.NoError(t, err)
 
-	inv2, err := service.Execute("event-1", "guest@example.com")
+	inv2, err := service.InviteGuest("event-1", "guest@example.com")
 	require.NoError(t, err)
 
 	assert.Equal(t, inv1.ID(), inv2.ID(), "повторное приглашение возвращает существующее")

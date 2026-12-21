@@ -74,8 +74,8 @@ func TestRevokeInvitationService(t *testing.T) {
 			}}
 			publisher := &services.MockPublisher{}
 
-			service := NewRevokeInvitationService(eventQuery, identity, repo, publisher)
-			err := service.Execute("inv-1")
+			service := NewRevokeService(eventQuery, identity, repo, publisher)
+			err := service.RevokeInvitation("inv-1")
 
 			if tt.expectedError != nil {
 				require.Error(t, err)

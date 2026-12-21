@@ -7,20 +7,20 @@ import (
 	"L7/services"
 )
 
-type RevokeInvitationService struct {
+type RevokeService struct {
 	events      contracts.EventQueryService
 	identity    contracts.IdentityProvider
 	invitations contracts.InvitationRepo
 	publisher   contracts.ParticipantPublisher
 }
 
-func NewRevokeInvitationService(
+func NewRevokeService(
 	events contracts.EventQueryService,
 	identity contracts.IdentityProvider,
 	invitations contracts.InvitationRepo,
 	publisher contracts.ParticipantPublisher,
-) *RevokeInvitationService {
-	return &RevokeInvitationService{
+) *RevokeService {
+	return &RevokeService{
 		events:      events,
 		identity:    identity,
 		invitations: invitations,
@@ -31,7 +31,7 @@ func NewRevokeInvitationService(
 // Разобраться. Можно ли прийти на отмененное мероприятие
 // Разобраться с пользователями
 // Именование отработать
-func (s *RevokeInvitationService) Execute(invID domain.InvitationID) error {
+func (s *RevokeService) RevokeInvitation(invID domain.InvitationID) error {
 	currUserID, _ := s.identity.CurrentUser()
 
 	inv, err := s.invitations.FindByID(invID)

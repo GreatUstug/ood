@@ -1,4 +1,4 @@
-package DiscusionService
+package PostService
 
 import (
 	"L7/contracts"
@@ -6,9 +6,10 @@ import (
 	"L7/domain/access"
 	"L7/domain/discussion"
 	"L7/services"
+	"time"
 )
 
-type ReadDiscussionService struct {
+type PostService struct {
 	events      contracts.EventQueryService
 	identity    contracts.IdentityProvider
 	invitations contracts.InvitationRepo
@@ -16,14 +17,14 @@ type ReadDiscussionService struct {
 	policy      *access.GuestAccessPolicy
 }
 
-func NewReadDiscussionService(
+func NewPostService(
 	events contracts.EventQueryService,
 	identity contracts.IdentityProvider,
 	invitations contracts.InvitationRepo,
 	discussions contracts.DiscussionRepo,
 	policy *access.GuestAccessPolicy,
-) *ReadDiscussionService {
-	return &ReadDiscussionService{
+) *PostService {
+	return &PostService{
 		events:      events,
 		identity:    identity,
 		invitations: invitations,
@@ -32,28 +33,38 @@ func NewReadDiscussionService(
 	}
 }
 
-func (s *ReadDiscussionService) Execute(eventID domain.EventID) ([]discussion.Message, error) {
+func (s *PostService) PostMessage(eventID domain.EventID, text string) error {
 	currUserID, currEmail := s.identity.CurrentUser()
 
 	ref, err := s.events.GetEventRef(eventID)
 	if err != nil {
-		return nil, err
+		return err
 	}
 
 	inv, _ := s.invitations.FindByEventAndEmail(eventID, currEmail)
 
-	decision := s.policy.CanReadDiscussion(ref, inv, currUserID, currEmail)
+	decision := s.policy.CanPostMessage(ref, inv, currUserID, currEmail)
 	if !decision.Allow {
-		return nil, services.ErrAccessDenied
+		return services.ErrAccessDenied
 	}
 
-	disc, err := s.discussions.FindByEvent(eventID)
+	disc, err := s.discussions.GetOrCreate(eventID)
 	if err != nil {
-		return nil, err
-	}
-	if disc == nil {
-		return []discussion.Message{}, nil
+		return err
 	}
 
-	return disc.Read(decision)
+	msg := discussion.Message{
+		ID:        "msg-" + time.Now().Format("150405"),
+		AuthorID:  currUserID,
+		EventID:   eventID,
+		Text:      text,
+		CreatedAt: time.Now(),
+	}
+
+	newDisc, err := disc.Post(msg, decision)
+	if err != nil {
+		return err
+	}
+
+	return s.discussions.Save(&newDisc)
 }

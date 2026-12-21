@@ -83,8 +83,8 @@ func TestReadDiscussionService(t *testing.T) {
 			}}
 			policy := access.NewGuestAccessPolicy()
 
-			service := NewReadDiscussionService(eventQuery, identity, repoInv, repoDisc, policy)
-			messages, err := service.Execute("event-1")
+			service := NewDiscussionService(eventQuery, identity, repoInv, repoDisc, policy)
+			messages, err := service.ReadDiscussion("event-1")
 
 			if tt.expectedError != nil {
 				require.Error(t, err)
@@ -135,13 +135,13 @@ func TestReadDiscussion_AnotherEvent_Denied(t *testing.T) {
 	}}
 	policy := access.NewGuestAccessPolicy()
 
-	service := NewReadDiscussionService(eventQuery, identity, repoInv, repoDisc, policy)
+	service := NewDiscussionService(eventQuery, identity, repoInv, repoDisc, policy)
 
-	msgs1, err := service.Execute("event-1")
+	msgs1, err := service.ReadDiscussion("event-1")
 	require.NoError(t, err)
 	assert.Len(t, msgs1, 1)
 
-	msgs2, err := service.Execute("event-2")
+	msgs2, err := service.ReadDiscussion("event-2")
 	assert.ErrorIs(t, err, services.ErrAccessDenied)
 	assert.Nil(t, msgs2)
 }

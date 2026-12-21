@@ -14,7 +14,7 @@ type InvitationService struct {
 	publisher   contracts.ParticipantPublisher
 }
 
-func NewAcceptInvitationService(
+func NewInvitationService(
 	events contracts.EventQueryService,
 	identity contracts.IdentityProvider,
 	invitations contracts.InvitationRepo,
@@ -27,7 +27,7 @@ func NewAcceptInvitationService(
 		publisher:   publisher,
 	}
 }
-func (s *InvitationService) Execute(invID domain.InvitationID) error {
+func (s *InvitationService) AcceptInvite(invID domain.InvitationID) error {
 	currUserID, currentEmail := s.identity.CurrentUser()
 	inv, err := s.invitations.FindByID(invID)
 	if err != nil {

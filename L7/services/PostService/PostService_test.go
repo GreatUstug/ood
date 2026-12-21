@@ -75,8 +75,8 @@ func TestPostMessageService(t *testing.T) {
 			}}
 			policy := access.NewGuestAccessPolicy()
 
-			service := NewPostMessageService(eventQuery, identity, repoInv, repoDisc, policy)
-			err := service.Execute("event-1", "Привет!")
+			service := NewPostService(eventQuery, identity, repoInv, repoDisc, policy)
+			err := service.PostMessage("event-1", "Привет!")
 
 			if tt.expectedError != nil {
 				require.Error(t, err)
