@@ -2,12 +2,13 @@ package hunt
 
 import (
 	"L8/components"
+	"L8/domain"
 	"reflect"
 
 	"L8/ecs"
 )
 
-func Feeding(s *simulation.Simulation, dt float64) {
+func Feeding(s *domain.Simulation, dt float64) {
 	eaters := s.World.Query(
 		reflect.TypeOf(components.Position{}),
 		reflect.TypeOf(components.Diet{}),

@@ -3,7 +3,6 @@ package hunt
 import (
 	"L8/components"
 	"L8/domain"
-	"L8/domain/simulation"
 	"L8/ecs"
 	"math"
 	"math/rand"
@@ -12,7 +11,7 @@ import (
 
 func TestFeedingTransfersEnergy(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	eater := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
@@ -41,7 +40,7 @@ func TestFeedingTransfersEnergy(t *testing.T) {
 
 func TestFeedingRespectsPreyEnergy(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	eater := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
@@ -70,7 +69,7 @@ func TestFeedingRespectsPreyEnergy(t *testing.T) {
 
 func TestFeedingRespectsEaterCapacity(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	eater := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
@@ -99,7 +98,7 @@ func TestFeedingRespectsEaterCapacity(t *testing.T) {
 
 func TestFeedingIgnoresWrongFood(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	eater := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
@@ -126,7 +125,7 @@ func TestFeedingIgnoresWrongFood(t *testing.T) {
 
 func TestFeedingDoesNotEatSelf(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	eater := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
@@ -146,7 +145,7 @@ func TestFeedingDoesNotEatSelf(t *testing.T) {
 
 func TestFeedingMultipleEatersDoNotOverspendPrey(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	prey := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
@@ -184,7 +183,7 @@ func TestFeedingMultipleEatersDoNotOverspendPrey(t *testing.T) {
 
 func TestFeedingRespectsEatRateBudget(t *testing.T) {
 	cfg := domain.DefaultConfig()
-	s := simulation.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
 
 	eater := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
