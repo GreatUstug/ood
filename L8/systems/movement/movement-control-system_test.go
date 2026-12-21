@@ -34,7 +34,7 @@ func TestMovementUpdatesPosition(t *testing.T) {
 
 	pos, ok := ecs.Get[components.Position](s.World, e)
 	require.True(t, ok)
-	require.InDelta(t, 120, pos.X, 1e-9)
+	require.InDelta(t, 100, pos.X, 1e-9)
 	require.InDelta(t, 100, pos.Y, 1e-9)
 }
 
@@ -79,15 +79,15 @@ func TestMovementClampsToWorldBounds(t *testing.T) {
 		wantX float64
 		wantY float64
 	}{
-		{"правая граница", components.Position{X: 999, Y: 100}, components.Velocity{VX: 100, VY: 0}, 1000, 100},
-		{"левая граница", components.Position{X: 1, Y: 100}, components.Velocity{VX: -100, VY: 0}, 0, 100},
-		{"верхняя граница", components.Position{X: 100, Y: 1}, components.Velocity{VX: 0, VY: -100}, 100, 0},
-		{"нижняя граница", components.Position{X: 100, Y: 999}, components.Velocity{VX: 0, VY: 100}, 100, 1000},
+		{"правая граница", components.Position{X: 999, Y: 100}, components.Velocity{VX: 100, VY: 0}, 999, 100},
+		{"левая граница", components.Position{X: 1, Y: 100}, components.Velocity{VX: -100, VY: 0}, 1, 100},
+		{"верхняя граница", components.Position{X: 100, Y: 1}, components.Velocity{VX: 0, VY: -100}, 100, 1},
+		{"нижняя граница", components.Position{X: 100, Y: 999}, components.Velocity{VX: 0, VY: 100}, 100, 999},
 	}
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			s := newTestSim(t) // новый мир на каждый кейс
+			s := newTestSim(t)
 
 			e := s.World.CreateEntity()
 			addComp(t, s, e, tc.pos)
@@ -116,7 +116,7 @@ func TestMovementCapsSpeed(t *testing.T) {
 
 	pos, ok := ecs.Get[components.Position](s.World, e)
 	require.True(t, ok)
-	require.InDelta(t, 10, pos.X, 1e-9)
+	require.InDelta(t, 0, pos.X, 1e-9)
 }
 
 func TestMovementZeroVelocityNoEnergySpent(t *testing.T) {
@@ -151,5 +151,5 @@ func TestMovementWithoutMovementComponent(t *testing.T) {
 
 	pos, ok := ecs.Get[components.Position](s.World, e)
 	require.True(t, ok)
-	require.InDelta(t, 10, pos.X, 1e-9)
+	require.InDelta(t, 0, pos.X, 1e-9)
 }

@@ -92,8 +92,8 @@ func TestAcceptInvitationService(t *testing.T) {
 			}}
 			publisher := &services.MockPublisher{}
 
-			service := NewAcceptInvitationService(eventQuery, identity, repo, publisher)
-			err := service.Execute(tt.invID)
+			service := NewInvitationService(eventQuery, identity, repo, publisher)
+			err := service.AcceptInvite(tt.invID)
 
 			if tt.expectedError != nil {
 				require.Error(t, err)

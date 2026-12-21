@@ -28,7 +28,7 @@ func main() {
 	eventQuery.AddEvent(access.EventRef{ID: "event-2", OrganizerID: otherOrgID, Status: access.StatusActive})
 
 	inviteSvc := GuestService.NewGuestService(eventQuery, identity, invRepo)
-	acceptSvc := InvitationService.NewAcceptInvitationService(eventQuery, identity, invRepo, publisher)
+	acceptSvc := InvitationService.NewInvitationService(eventQuery, identity, invRepo, publisher)
 	revokeSvc := RevokeService.NewRevokeService(eventQuery, identity, invRepo, publisher)
 	postSvc := PostService.NewPostService(eventQuery, identity, invRepo, discRepo, access.NewGuestAccessPolicy())
 	readSvc := DiscusionService.NewDiscussionService(eventQuery, identity, invRepo, discRepo, access.NewGuestAccessPolicy())
@@ -58,7 +58,7 @@ func main() {
 
 	identity.SetCurrUser(guestID, "guest@example.com")
 	fmt.Println("\n3. Гость принимает приглашение...")
-	if err := acceptSvc.Execute(inv.ID()); err != nil {
+	if err := acceptSvc.AcceptInvite(inv.ID()); err != nil {
 		fmt.Printf("Ошибка: %v\n", err)
 		return
 	}
