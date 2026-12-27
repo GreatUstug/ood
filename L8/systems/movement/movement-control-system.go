@@ -22,6 +22,7 @@ func Movement(s *domain.Simulation, dt float64) {
 		if !ok {
 			continue
 		}
+		oldPos := pos
 		vel, ok := ecs.Get[components.Velocity](s.World, e)
 		if !ok {
 			continue
@@ -90,5 +91,6 @@ func Movement(s *domain.Simulation, dt float64) {
 			_ = ecs.Update(s.World, e, vel)
 		}
 		_ = ecs.Update(s.World, e, pos)
+		s.Index.Update(e, oldPos, pos)
 	}
 }

@@ -12,14 +12,16 @@ type cellKey struct {
 }
 
 type SpatialIndex struct {
-	CellSize float64
-	cells    map[cellKey][]ecs.Entity
+	CellSize   float64
+	cells      map[cellKey][]ecs.Entity
+	entityCell map[ecs.Entity]cellKey
 }
 
 func NewSpatialIndex(cellSize float64) *SpatialIndex {
 	return &SpatialIndex{
-		CellSize: cellSize,
-		cells:    make(map[cellKey][]ecs.Entity),
+		CellSize:   cellSize,
+		cells:      make(map[cellKey][]ecs.Entity),
+		entityCell: make(map[ecs.Entity]cellKey),
 	}
 }
 
@@ -30,16 +32,65 @@ func (s *SpatialIndex) cellOf(x, y float64) cellKey {
 	}
 }
 
+func (s *SpatialIndex) Add(e ecs.Entity, pos components.Position) {
+	key := s.cellOf(pos.X, pos.Y)
+	if old, ok := s.entityCell[e]; ok {
+		if old == key {
+			return
+		}
+		s.removeFromCell(old, e)
+	}
+	s.cells[key] = append(s.cells[key], e)
+	s.entityCell[e] = key
+}
+
+func (s *SpatialIndex) Remove(e ecs.Entity) {
+	key, ok := s.entityCell[e]
+	if !ok {
+		return
+	}
+	s.removeFromCell(key, e)
+	delete(s.entityCell, e)
+}
+
+func (s *SpatialIndex) Update(e ecs.Entity, oldPos, newPos components.Position) {
+	oldKey := s.cellOf(oldPos.X, oldPos.Y)
+	newKey := s.cellOf(newPos.X, newPos.Y)
+	if oldKey == newKey {
+		return
+	}
+	s.removeFromCell(oldKey, e)
+	s.cells[newKey] = append(s.cells[newKey], e)
+	s.entityCell[e] = newKey
+}
+
+func (s *SpatialIndex) removeFromCell(key cellKey, e ecs.Entity) {
+	ids, ok := s.cells[key]
+	if !ok {
+		return
+	}
+	for i, id := range ids {
+		if id == e {
+			ids[i] = ids[len(ids)-1]
+			s.cells[key] = ids[:len(ids)-1]
+			break
+		}
+	}
+	if len(s.cells[key]) == 0 {
+		delete(s.cells, key)
+	}
+}
+
 func (s *SpatialIndex) Rebuild(w *ecs.World) {
 	s.cells = make(map[cellKey][]ecs.Entity)
+	s.entityCell = make(map[ecs.Entity]cellKey)
 	entities := w.Query(reflect.TypeOf(components.Position{}))
 	for _, e := range entities {
 		pos, ok := ecs.Get[components.Position](w, e)
 		if !ok {
 			continue
 		}
-		key := s.cellOf(pos.X, pos.Y)
-		s.cells[key] = append(s.cells[key], e)
+		s.Add(e, pos)
 	}
 }
 
@@ -60,6 +111,9 @@ func (s *SpatialIndex) QueryRadius(w *ecs.World, x, y, r float64, exclude ecs.En
 		for cy := minY; cy <= maxY; cy++ {
 			for _, e := range s.cells[cellKey{cx, cy}] {
 				if e == exclude {
+					continue
+				}
+				if w.IsDead(e) {
 					continue
 				}
 				pos, ok := ecs.Get[components.Position](w, e)

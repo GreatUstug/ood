@@ -23,6 +23,7 @@ func setupSim(n int) *domain.Simulation {
 			_, _ = domain.NewPredator(sim.World, cfg, x, y)
 		}
 	}
+	sim.Index.Rebuild(sim.World)
 	return sim
 }
 

@@ -115,3 +115,49 @@ func TestQueryRadiusZero(t *testing.T) {
 		t.Fatalf("при радиусе 0 должна находиться сущность в той же точке, получили %v", got)
 	}
 }
+
+func TestAddAndRemove(t *testing.T) {
+	w := ecs.NewWorld()
+	idx := NewSpatialIndex(50)
+	a := mustAddPos(t, w, 10, 10)
+	b := mustAddPos(t, w, 20, 10)
+
+	pa, _ := ecs.Get[components.Position](w, a)
+	pb, _ := ecs.Get[components.Position](w, b)
+	idx.Add(a, pa)
+	idx.Add(b, pb)
+
+	got := idx.QueryRadius(w, 10, 10, 30, a)
+	if len(got) != 1 || got[0] != b {
+		t.Fatalf("ожидался b, получили %v", got)
+	}
+
+	idx.Remove(b)
+	got = idx.QueryRadius(w, 10, 10, 30, a)
+	if len(got) != 0 {
+		t.Fatalf("после Remove b не должен находиться, получили %v", got)
+	}
+}
+
+func TestUpdateMovesBetweenCells(t *testing.T) {
+	w := ecs.NewWorld()
+	idx := NewSpatialIndex(50)
+	a := mustAddPos(t, w, 10, 10)
+	b := mustAddPos(t, w, 20, 10)
+
+	pa, _ := ecs.Get[components.Position](w, a)
+	pb, _ := ecs.Get[components.Position](w, b)
+	idx.Add(a, pa)
+	idx.Add(b, pb)
+
+	newPos := components.Position{X: 200, Y: 200}
+	idx.Update(b, pb, newPos)
+	_ = ecs.Update(w, b, newPos)
+
+	if got := idx.QueryRadius(w, 10, 10, 30, a); len(got) != 0 {
+		t.Fatalf("после ухода b не должен находиться рядом с a, получили %v", got)
+	}
+	if got := idx.QueryRadius(w, 200, 200, 30, a); len(got) != 1 || got[0] != b {
+		t.Fatalf("b должен находиться в новой ячейке, получили %v", got)
+	}
+}

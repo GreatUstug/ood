@@ -11,11 +11,9 @@ import (
 func Step(s *domain.Simulation, dt float64) {
 	energy.Photosynthesis(s, dt)
 	energy.Metabolism(s, dt)
-	s.Index.Rebuild(s.World)
 	hunt.Flee(s, dt)
 	hunt.Steering(s, dt)
 	movement.Movement(s, dt)
-	s.Index.Rebuild(s.World)
 	hunt.Feeding(s, dt)
 	live.Reproduction(s)
 	energy.Death(s)

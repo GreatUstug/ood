@@ -63,6 +63,7 @@ func Death(s *domain.Simulation) {
 			continue
 		}
 		if en.Current == 0 {
+			s.Index.Remove(e)
 			s.World.DestroyEntity(e)
 		}
 	}

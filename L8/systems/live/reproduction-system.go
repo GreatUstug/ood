@@ -64,10 +64,12 @@ func Reproduction(s *domain.Simulation) {
 			if err != nil {
 				continue
 			}
+			s.Index.Add(child, positions[i])
 			applyMutation(s, child)
 		}
 
 		if rep.Mode == components.ReproduceByDivision {
+			s.Index.Remove(parent)
 			s.World.DestroyEntity(parent)
 		} else {
 			en.Current -= totalNeeded
