@@ -25,6 +25,9 @@ type Config struct {
 	Predator                TemplateConfig
 	MutationMoveSpeed       float64
 	MutationEnergyPerMeter  float64
+	ExtraMutationChance     float64
+	MutationDelta           float64
+	MutationDiet            components.Diet
 }
 
 func DefaultConfig() Config {
@@ -36,6 +39,9 @@ func DefaultConfig() Config {
 		MutationChance:         0.05,
 		MutationMoveSpeed:      20,
 		MutationEnergyPerMeter: 0.1,
+		ExtraMutationChance:    2.0,
+		MutationDelta:          2.2,
+		MutationDiet:           components.Diet{Plant: true, DetectRadius: 60, EatRadius: 25, EatRate: 5},
 		Plant: TemplateConfig{
 			InitialEnergy:      30,
 			MaxEnergy:          100,
@@ -43,7 +49,7 @@ func DefaultConfig() Config {
 			PhotosynthesisRate: 5,
 			Reproduction: components.Reproduction{
 				Threshold:          0.7,
-				Interval:           5,
+				Interval:           15,
 				OffspringCount:     2,
 				EnergyPerOffspring: 20,
 				Mode:               components.ReproduceByDivision,

@@ -185,26 +185,3 @@ func cloneEntityWithEnergy(s *domain.Simulation, parent ecs.Entity, pos componen
 
 	return child, nil
 }
-
-// applyMutation с заданной вероятностью добавляет потомку новую способность.
-// Родитель не мутирует.
-func applyMutation(s *domain.Simulation, child ecs.Entity) {
-	if s.Rand.Float64() >= s.Cfg.MutationChance {
-		return
-	}
-
-	food, hasFood := ecs.Get[components.FoodSource](s.World, child)
-	if hasFood && food.Plant {
-		if !ecs.Has[components.Movement](s.World, child) {
-			_ = ecs.Add(s.World, child, components.Movement{
-				Speed:          s.Cfg.MutationMoveSpeed,
-				EnergyPerMeter: s.Cfg.MutationEnergyPerMeter,
-			})
-			_ = ecs.Add(s.World, child, components.Velocity{})
-			if r, ok := ecs.Get[components.Renderable](s.World, child); ok {
-				r.HasMovementMark = true
-				_ = ecs.Update(s.World, child, r)
-			}
-		}
-	}
-}
