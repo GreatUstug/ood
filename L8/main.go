@@ -24,19 +24,23 @@ const (
 	maxStepsPerFrame = 30
 	zoomStep         = 0.5
 	panSpeed         = 10.0
+	sampleInterval   = 0.5
 )
 
 type Game struct {
-	sim       *domain.Simulation
-	viewport  render.Viewport
-	debug     render.DebugOptions
-	paused    bool
-	speedMult float64
-	accum     float64
-	lastTime  time.Time
-	template  int
-	mouseX    int
-	mouseY    int
+	sim         *domain.Simulation
+	viewport    render.Viewport
+	debug       render.DebugOptions
+	history     *render.PopulationHistory
+	selected    ecs.Entity
+	sampleAccum float64
+	paused      bool
+	speedMult   float64
+	accum       float64
+	lastTime    time.Time
+	template    int
+	mouseX      int
+	mouseY      int
 }
 
 func NewGame() *Game {
@@ -53,9 +57,11 @@ func NewGame() *Game {
 		_, _ = domain.NewPredator(sim.World, cfg, rand.Float64()*cfg.WorldWidth, rand.Float64()*cfg.WorldHeight)
 	}
 	sim.Index.Rebuild(sim.World)
+
 	return &Game{
 		sim:       sim,
 		viewport:  render.NewViewport(0, 0, screenW, screenH, cfg),
+		history:   render.NewPopulationHistory(300),
 		paused:    false,
 		speedMult: 1.0,
 		lastTime:  time.Now(),
@@ -83,7 +89,25 @@ func (g *Game) addEntityAt(wx, wy float64) {
 	}
 }
 
-// updateCamera меняет только вид и не влияет на симуляцию.
+func (g *Game) selectEntityAt(wx, wy float64) {
+	const r = 15.0
+	candidates := g.sim.Index.QueryRadius(g.sim.World, wx, wy, r, 0)
+	best := ecs.Entity(0)
+	bestDist := math.Inf(1)
+	for _, e := range candidates {
+		pos, ok := ecs.Get[components.Position](g.sim.World, e)
+		if !ok {
+			continue
+		}
+		d := math.Hypot(pos.X-wx, pos.Y-wy)
+		if d < bestDist {
+			bestDist = d
+			best = e
+		}
+	}
+	g.selected = best
+}
+
 func (g *Game) updateCamera() {
 	mx, my := ebiten.CursorPosition()
 
@@ -151,13 +175,23 @@ func (g *Game) Update() error {
 	}
 	g.updateCamera()
 
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
+	// Добавление организма левой кнопкой.
+	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) &&
+		!ebiten.IsKeyPressed(ebiten.KeyShift) {
 		mx, my := ebiten.CursorPosition()
 		wx, wy := g.viewport.ScreenToWorld(float64(mx), float64(my))
 		if wx >= 0 && wx <= g.sim.Cfg.WorldWidth && wy >= 0 && wy <= g.sim.Cfg.WorldHeight {
 			g.addEntityAt(wx, wy)
 		}
 	}
+	// Выбор организма Shift+левая.
+	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) &&
+		ebiten.IsKeyPressed(ebiten.KeyShift) {
+		mx, my := ebiten.CursorPosition()
+		wx, wy := g.viewport.ScreenToWorld(float64(mx), float64(my))
+		g.selectEntityAt(wx, wy)
+	}
+
 	if inpututil.IsKeyJustPressed(ebiten.KeyG) {
 		g.debug.Grid = !g.debug.Grid
 	}
@@ -185,6 +219,17 @@ func (g *Game) Update() error {
 	if steps == maxStepsPerFrame {
 		g.accum = 0
 	}
+
+	if g.selected != 0 && g.sim.World.IsDead(g.selected) {
+		g.selected = 0
+	}
+
+	g.sampleAccum += realDT * g.speedMult
+	if g.sampleAccum >= sampleInterval {
+		g.sampleAccum -= sampleInterval
+		g.history.Add(render.SamplePopulation(g.sim))
+	}
+
 	return nil
 }
 
@@ -194,9 +239,11 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	render.Draw(screen, g.sim, g.viewport)
 	render.DrawDebug(screen, g.sim, g.viewport, g.debug)
 	render.DrawStats(screen, g.sim)
+	render.DrawPopulationGraph(screen, g.history, screenW-320, 8, 312, 120)
+	render.DrawSelectedInfo(screen, g.sim, g.selected)
 
 	hint := fmt.Sprintf("Template: %s | Paused: %v | Speed: x%.2f\n"+
-		"Space: pause | Right: step | +/-: speed | 1/2/3: template | R: restart | LMB: add\n"+
+		"Space: pause | Right: step | +/-: speed | 1/2/3: template | R: restart | LMB: add | Shift+LMB: select\n"+
 		"Wheel: zoom | RMB/WASD: pan | 0: reset view | G/F/E/T: debug",
 		templateName(g.template), g.paused, g.speedMult)
 	ebitenutil.DebugPrintAt(screen, hint, 8, screenH-56)
