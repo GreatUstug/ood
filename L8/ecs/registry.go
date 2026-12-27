@@ -121,16 +121,20 @@ func (w *World) Query(types ...reflect.Type) []Entity {
 		if w.dead[e] {
 			continue
 		}
+		all := true
 		for i, store := range stores {
 			if i == smallest {
 				continue
 			}
 			if _, ok = store[e]; !ok {
-				continue
+				all = false
+				break
 			}
 
 		}
-		result = append(result, e)
+		if all {
+			result = append(result, e)
+		}
 	}
 	return result
 }
