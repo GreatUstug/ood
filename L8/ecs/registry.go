@@ -8,16 +8,16 @@ import (
 type Entity uint64
 
 type World struct {
-	nextID     Entity
-	components map[reflect.Type]map[Entity]any
-	dead       map[Entity]bool
+	nextID Entity
+	stores map[reflect.Type]any // reflect.Type -> *Store[T]
+	dead   map[Entity]bool
 }
 
 func NewWorld() *World {
 	return &World{
-		nextID:     1,
-		components: make(map[reflect.Type]map[Entity]any),
-		dead:       make(map[Entity]bool),
+		nextID: 1,
+		stores: make(map[reflect.Type]any),
+		dead:   make(map[Entity]bool),
 	}
 }
 
@@ -33,104 +33,79 @@ func (w *World) DestroyEntity(entity Entity) {
 
 func (w *World) Flush() {
 	for e := range w.dead {
-		for _, store := range w.components {
-			delete(store, e)
+		for _, s := range w.stores {
+			s.(anyStore).Remove(e)
 		}
 		delete(w.dead, e)
 	}
 }
 
-func (w *World) AddComponent(entity Entity, comp any) error {
-	typ := reflect.TypeOf(comp)
-	store, ok := w.components[typ]
-	if !ok {
-		store = make(map[Entity]any)
-		w.components[typ] = store
+// storeFor возвращает типизированный store для T, создавая его при необходимости.
+func storeFor[T any](w *World) *Store[T] {
+	typ := reflect.TypeOf((*T)(nil)).Elem()
+	if s, ok := w.stores[typ]; ok {
+		return s.(*Store[T])
 	}
-	if _, exists := store[entity]; exists {
-		return fmt.Errorf("component already exists for entity %d: %v", entity, typ)
-	}
-	store[entity] = comp
-	return nil
+	s := NewStore[T]()
+	w.stores[typ] = s
+	return s
 }
 
-func (w *World) UpdateComponentValue(entity Entity, comp any) error {
-	typ := reflect.TypeOf(comp)
-	store, ok := w.components[typ]
+// storeByType возвращает store по reflect.Type как anyStore.
+func (w *World) storeByType(typ reflect.Type) (anyStore, bool) {
+	s, ok := w.stores[typ]
 	if !ok {
-		return fmt.Errorf("component type not found: %v", typ)
+		return nil, false
 	}
-	if _, exists := store[entity]; !exists {
-		return fmt.Errorf("component not found for entity %d: %v", entity, typ)
-	}
-	store[entity] = comp
-	return nil
+	return s.(anyStore), true
 }
 
 func (w *World) RemoveComponent(e Entity, typ reflect.Type) {
-	if store, ok := w.components[typ]; ok {
-		delete(store, e)
+	if s, ok := w.storeByType(typ); ok {
+		s.Remove(e)
 	}
 }
 
 func (w *World) HasComponent(entity Entity, typ reflect.Type) bool {
-	store, ok := w.components[typ]
+	s, ok := w.storeByType(typ)
 	if !ok {
 		return false
 	}
-	_, exists := store[entity]
-	return exists
-}
-
-func (w *World) GetComponent(e Entity, target any) bool {
-	typ := reflect.TypeOf(target).Elem()
-	store, ok := w.components[typ]
-	if !ok {
-		return false
-	}
-	c, exists := store[e]
-	if !exists {
-		return false
-	}
-	reflect.ValueOf(target).Elem().Set(reflect.ValueOf(c))
-	return true
+	return s.Has(entity)
 }
 
 func (w *World) Query(types ...reflect.Type) []Entity {
 	if len(types) == 0 {
 		return nil
 	}
-	first, ok := w.components[types[0]]
-	if !ok {
-		return nil
-	}
-	stores := make([]map[Entity]any, len(types))
+	stores := make([]anyStore, len(types))
 	smallest := 0
 	for i, typ := range types {
-		store, ok := w.components[typ]
+		s, ok := w.storeByType(typ)
 		if !ok {
 			return nil
 		}
-		stores[i] = store
-		if len(store) < len(stores[smallest]) {
+		stores[i] = s
+		if s.Len() < stores[smallest].Len() {
 			smallest = i
 		}
 	}
-	result := make([]Entity, 0, len(first))
-	for e := range stores[smallest] {
+	base := stores[smallest]
+	entities := base.Entities()
+	result := make([]Entity, 0, len(entities))
+	for _, e := range entities {
 		if w.dead[e] {
 			continue
 		}
 		all := true
-		for i, store := range stores {
+		for i, s := range stores {
 			if i == smallest {
 				continue
 			}
-			if _, ok = store[e]; !ok {
+			if !s.Has(e) {
 				all = false
 				break
 			}
-
 		}
 		if all {
 			result = append(result, e)
@@ -143,33 +118,44 @@ func (w *World) IsDead(e Entity) bool {
 	return w.dead[e]
 }
 
+// --- Дженерик-обёртки, основной путь ---
+
 func Add[T any](w *World, entity Entity, comp T) error {
-	return w.AddComponent(entity, comp)
+	s := storeFor[T](w)
+	if !s.Add(entity, comp) {
+		return fmt.Errorf("component already exists for entity %d: %T", entity, comp)
+	}
+	return nil
 }
 
 func Update[T any](w *World, entity Entity, comp T) error {
-	return w.UpdateComponentValue(entity, comp)
+	s := storeFor[T](w)
+	if !s.Update(entity, comp) {
+		return fmt.Errorf("component not found for entity %d: %T", entity, comp)
+	}
+	return nil
 }
 
 func Get[T any](w *World, e Entity) (T, bool) {
 	var zero T
-	typ := reflect.TypeOf((*T)(nil)).Elem()
-	store, ok := w.components[typ]
+	s, ok := w.stores[reflect.TypeOf((*T)(nil)).Elem()]
 	if !ok {
 		return zero, false
 	}
-	c, exists := store[e]
-	if !exists {
-		return zero, false
-	}
-	v, ok := c.(T)
-	return v, ok
+	return s.(*Store[T]).Get(e)
 }
 
 func Has[T any](w *World, e Entity) bool {
-	return w.HasComponent(e, reflect.TypeOf((*T)(nil)).Elem())
+	s, ok := w.stores[reflect.TypeOf((*T)(nil)).Elem()]
+	if !ok {
+		return false
+	}
+	return s.(anyStore).Has(e)
 }
 
 func Remove[T any](w *World, e Entity) {
-	w.RemoveComponent(e, reflect.TypeOf((*T)(nil)).Elem())
+	s, ok := w.stores[reflect.TypeOf((*T)(nil)).Elem()]
+	if ok {
+		s.(anyStore).Remove(e)
+	}
 }
