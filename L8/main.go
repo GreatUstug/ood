@@ -26,6 +26,7 @@ const (
 type Game struct {
 	sim       *domain.Simulation
 	viewport  render.Viewport
+	debug     render.DebugOptions
 	paused    bool
 	speedMult float64
 	accum     float64
@@ -103,7 +104,9 @@ func (g *Game) Update() error {
 		g.template = 2
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeyR) {
+		debug := g.debug
 		*g = *NewGame()
+		g.debug = debug
 	}
 	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
 		mx, my := ebiten.CursorPosition()
@@ -111,6 +114,18 @@ func (g *Game) Update() error {
 		if wx >= 0 && wx <= g.sim.Cfg.WorldWidth && wy >= 0 && wy <= g.sim.Cfg.WorldHeight {
 			g.addEntityAt(wx, wy)
 		}
+	}
+	if inpututil.IsKeyJustPressed(ebiten.KeyG) {
+		g.debug.Grid = !g.debug.Grid
+	}
+	if inpututil.IsKeyJustPressed(ebiten.KeyF) {
+		g.debug.Detect = !g.debug.Detect
+	}
+	if inpututil.IsKeyJustPressed(ebiten.KeyE) {
+		g.debug.Eat = !g.debug.Eat
+	}
+	if inpututil.IsKeyJustPressed(ebiten.KeyT) {
+		g.debug.Flee = !g.debug.Flee
 	}
 
 	now := time.Now()
@@ -134,6 +149,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	screen.Fill(color.RGBA{20, 20, 30, 255})
 
 	render.Draw(screen, g.sim, g.viewport)
+	render.DrawDebug(screen, g.sim, g.viewport, g.debug)
 	render.DrawStats(screen, g.sim)
 
 	hint := fmt.Sprintf("Template: %s | Paused: %v | Speed: x%.2f\n"+
