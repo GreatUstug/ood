@@ -179,7 +179,12 @@ func cloneEntityWithEnergy(s *domain.Simulation, parent ecs.Entity, pos componen
 		v.LastTime = s.Time
 		_ = ecs.Add(s.World, child, v)
 	}
-
+	if v, ok := ecs.Get[components.Poison](s.World, parent); ok {
+		_ = ecs.Add(s.World, child, v)
+	}
+	if v, ok := ecs.Get[components.PoisonResistance](s.World, parent); ok {
+		_ = ecs.Add(s.World, child, v)
+	}
 	_ = ecs.Add(s.World, child, pos)
 	_ = ecs.Add(s.World, child, components.Energy{Current: energy, Max: parentEnergy.Max})
 

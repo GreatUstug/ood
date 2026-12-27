@@ -92,7 +92,6 @@ func DefaultConfig() Config {
 			MovementSpeed:  70,
 			EnergyPerMeter: 0.15,
 			Diet:           components.Diet{Animal: true, DetectRadius: 250, EatRadius: 12, EatRate: 25},
-			PoisonStrength: 4,
 			Reproduction: components.Reproduction{
 				Threshold:          0.7,
 				Interval:           10,

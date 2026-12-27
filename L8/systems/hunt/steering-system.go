@@ -67,7 +67,7 @@ func findFood(s *domain.Simulation, eater ecs.Entity, pos components.Position) (
 	var best ecs.Entity
 	bestDist := math.Inf(1)
 	for _, other := range candidates {
-		if !canEat(s, eater, other) {
+		if !canEat(s, eater, other) || avoidsPoison(s, eater, other) {
 			continue
 		}
 		opos, ok := ecs.Get[components.Position](s.World, other)
