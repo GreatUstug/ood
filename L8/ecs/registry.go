@@ -104,26 +104,33 @@ func (w *World) Query(types ...reflect.Type) []Entity {
 	if !ok {
 		return nil
 	}
+	stores := make([]map[Entity]any, len(types))
+	smallest := 0
+	for i, typ := range types {
+		store, ok := w.components[typ]
+		if !ok {
+			return nil
+		}
+		stores[i] = store
+		if len(store) < len(stores[smallest]) {
+			smallest = i
+		}
+	}
 	result := make([]Entity, 0, len(first))
-	for e := range first {
+	for e := range stores[smallest] {
 		if w.dead[e] {
 			continue
 		}
-		all := true
-		for _, typ := range types[1:] {
-			store, ok := w.components[typ]
-			if !ok {
-				all = false
-				break
+		for i, store := range stores {
+			if i == smallest {
+				continue
 			}
-			if _, exists := store[e]; !exists {
-				all = false
-				break
+			if _, ok = store[e]; !ok {
+				continue
 			}
+
 		}
-		if all {
-			result = append(result, e)
-		}
+		result = append(result, e)
 	}
 	return result
 }
