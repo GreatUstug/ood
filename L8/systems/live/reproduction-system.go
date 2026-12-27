@@ -49,7 +49,10 @@ func Reproduction(s *domain.Simulation) {
 
 		positions, ok := findOffspringPositions(s, parent, pos, rep)
 		if !ok {
+			rep.LastTime = s.Time - rep.Interval + 1
+			_ = ecs.Update(s.World, parent, rep)
 			continue
+
 		}
 
 		var childEnergy float64
@@ -85,7 +88,7 @@ func Reproduction(s *domain.Simulation) {
 }
 
 // findOffspringPositions ищет позиции для потомков в пределах MinDistance вокруг родителя.
-// При неудаче возвращает false —-размножение откладывается без траты энергии.
+// При неудаче возвращает false - размножение откладывается без траты энергии.
 func findOffspringPositions(s *domain.Simulation, parent ecs.Entity, pos components.Position, rep components.Reproduction) ([]components.Position, bool) {
 	positions := make([]components.Position, 0, rep.OffspringCount)
 	const maxAttempts = 20
