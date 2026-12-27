@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"image/color"
 	"log"
+	"math"
 	"math/rand"
 	"time"
 
@@ -21,6 +22,8 @@ const (
 	screenW          = 780
 	screenH          = 770
 	maxStepsPerFrame = 30
+	zoomStep         = 0.5
+	panSpeed         = 10.0
 )
 
 type Game struct {
@@ -32,6 +35,8 @@ type Game struct {
 	accum     float64
 	lastTime  time.Time
 	template  int
+	mouseX    int
+	mouseY    int
 }
 
 func NewGame() *Game {
@@ -78,6 +83,42 @@ func (g *Game) addEntityAt(wx, wy float64) {
 	}
 }
 
+// updateCamera меняет только вид и не влияет на симуляцию.
+func (g *Game) updateCamera() {
+	mx, my := ebiten.CursorPosition()
+
+	if _, wheel := ebiten.Wheel(); wheel != 0 {
+		g.viewport.ZoomAt(float64(mx), float64(my), math.Pow(zoomStep, wheel))
+	}
+
+	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonRight) &&
+		!inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight) {
+		g.viewport.Pan(float64(mx-g.mouseX), float64(my-g.mouseY))
+	}
+	g.mouseX, g.mouseY = mx, my
+
+	var dx, dy float64
+	if ebiten.IsKeyPressed(ebiten.KeyA) {
+		dx += panSpeed
+	}
+	if ebiten.IsKeyPressed(ebiten.KeyD) {
+		dx -= panSpeed
+	}
+	if ebiten.IsKeyPressed(ebiten.KeyW) {
+		dy += panSpeed
+	}
+	if ebiten.IsKeyPressed(ebiten.KeyS) {
+		dy -= panSpeed
+	}
+	if dx != 0 || dy != 0 {
+		g.viewport.Pan(dx, dy)
+	}
+
+	if inpututil.IsKeyJustPressed(ebiten.Key0) {
+		g.viewport = render.NewViewport(0, 0, screenW, screenH, g.sim.Cfg)
+	}
+}
+
 func (g *Game) Update() error {
 	if inpututil.IsKeyJustPressed(ebiten.KeySpace) {
 		g.paused = !g.paused
@@ -108,6 +149,8 @@ func (g *Game) Update() error {
 		*g = *NewGame()
 		g.debug = debug
 	}
+	g.updateCamera()
+
 	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
 		mx, my := ebiten.CursorPosition()
 		wx, wy := g.viewport.ScreenToWorld(float64(mx), float64(my))
@@ -153,9 +196,10 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	render.DrawStats(screen, g.sim)
 
 	hint := fmt.Sprintf("Template: %s | Paused: %v | Speed: x%.2f\n"+
-		"Space: pause | Right: step | +/-: speed | 1/2/3: template | R: restart | LMB: add",
+		"Space: pause | Right: step | +/-: speed | 1/2/3: template | R: restart | LMB: add\n"+
+		"Wheel: zoom | RMB/WASD: pan | 0: reset view | G/F/E/T: debug",
 		templateName(g.template), g.paused, g.speedMult)
-	ebitenutil.DebugPrintAt(screen, hint, 8, screenH-40)
+	ebitenutil.DebugPrintAt(screen, hint, 8, screenH-56)
 }
 
 func templateName(i int) string {
