@@ -42,7 +42,9 @@ func Draw(screen *ebiten.Image, s *domain.Simulation, vp Viewport) {
 		if diet, ok := ecs.Get[components.Diet](s.World, e); ok && diet.Animal {
 			col = mix(col, color.RGBA{220, 30, 30, 255}, 0.5)
 		}
-
+		if _, ok := ecs.Get[components.Poison](s.World, e); ok {
+			col = mix(col, color.RGBA{160, 0, 200, 255}, 0.5)
+		}
 		switch r.Shape {
 		case components.ShapeTriangle:
 			drawTriangle(screen, sx, sy, size, col)

@@ -3,9 +3,8 @@ package hunt
 import (
 	"L8/components"
 	"L8/domain"
-	"reflect"
-
 	"L8/ecs"
+	"reflect"
 )
 
 func Feeding(s *domain.Simulation, dt float64) {
@@ -47,8 +46,31 @@ func Feeding(s *domain.Simulation, dt float64) {
 			if !canEat(s, eater, prey) {
 				continue
 			}
+			if avoidsPoison(s, eater, prey) {
+				continue
+			}
 			preyEnergy, ok := ecs.Get[components.Energy](s.World, prey)
 			if !ok {
+				continue
+			}
+
+			poison, isPoisonous := ecs.Get[components.Poison](s.World, prey)
+			if isPoisonous {
+				resist := 0.0
+				if r, ok := ecs.Get[components.PoisonResistance](s.World, eater); ok {
+					resist = r.Level
+				}
+				loss := poison.Strength * (1 - resist) * dt
+				if loss > eaterEnergy.Current {
+					loss = eaterEnergy.Current
+				}
+				eaterEnergy.Current -= loss
+				if eaterEnergy.Current < 0 {
+					eaterEnergy.Current = 0
+				}
+				_ = ecs.Update(s.World, eater, eaterEnergy)
+				rememberPoison(s, eater, prey)
+				budget -= loss
 				continue
 			}
 
@@ -104,4 +126,24 @@ func canEat(s *domain.Simulation, predator, prey ecs.Entity) bool {
 		return true
 	}
 	return false
+}
+
+func avoidsPoison(s *domain.Simulation, eater, prey ecs.Entity) bool {
+	mem, ok := ecs.Get[components.PoisonMemory](s.World, eater)
+	if !ok {
+		return false
+	}
+	return mem.Source == uint64(prey) && mem.Until > s.Time
+}
+
+func rememberPoison(s *domain.Simulation, eater, prey ecs.Entity) {
+	mem := components.PoisonMemory{
+		Source: uint64(prey),
+		Until:  s.Time + 5.0,
+	}
+	if ecs.Has[components.PoisonMemory](s.World, eater) {
+		_ = ecs.Update(s.World, eater, mem)
+	} else {
+		_ = ecs.Add(s.World, eater, mem)
+	}
 }

@@ -203,3 +203,82 @@ func TestFeedingRespectsEatRateBudget(t *testing.T) {
 		t.Fatalf("за шаг потребитель должен съесть не больше EatRate*dt=10, получили %v", en.Current)
 	}
 }
+
+func TestFeedingPoisonLosesEnergy(t *testing.T) {
+	cfg := domain.DefaultConfig()
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+
+	eater := addEntity(t, s,
+		components.Position{X: 100, Y: 100},
+		components.Diet{Plant: true, DetectRadius: 100, EatRadius: 20, EatRate: 10},
+		components.Energy{Current: 50, Max: 100},
+		components.FoodSource{Animal: true},
+	)
+	addEntity(t, s,
+		components.Position{X: 105, Y: 100},
+		components.Energy{Current: 50, Max: 100},
+		components.FoodSource{Plant: true},
+		components.Poison{Strength: 10},
+	)
+
+	s.Index.Rebuild(s.World)
+	Feeding(s, 1.0)
+
+	en, _ := ecs.Get[components.Energy](s.World, eater)
+	if en.Current >= 50 {
+		t.Fatalf("яд должен уменьшать энергию, получили %v", en.Current)
+	}
+}
+
+func TestFeedingPoisonResistanceReducesLoss(t *testing.T) {
+	cfg := domain.DefaultConfig()
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+
+	eater := addEntity(t, s,
+		components.Position{X: 100, Y: 100},
+		components.Diet{Plant: true, DetectRadius: 100, EatRadius: 20, EatRate: 10},
+		components.Energy{Current: 50, Max: 100},
+		components.FoodSource{Animal: true},
+		components.PoisonResistance{Level: 0.5},
+	)
+	addEntity(t, s,
+		components.Position{X: 105, Y: 100},
+		components.Energy{Current: 50, Max: 100},
+		components.FoodSource{Plant: true},
+		components.Poison{Strength: 10},
+	)
+
+	s.Index.Rebuild(s.World)
+	Feeding(s, 1.0)
+
+	en, _ := ecs.Get[components.Energy](s.World, eater)
+	if en.Current >= 50 {
+		t.Fatalf("яд должен уменьшать энергию даже с устойчивостью, получили %v", en.Current)
+	}
+}
+
+func TestFeedingRemembersPoison(t *testing.T) {
+	cfg := domain.DefaultConfig()
+	s := domain.NewSimulation(cfg, rand.New(rand.NewSource(1)))
+
+	eater := addEntity(t, s,
+		components.Position{X: 100, Y: 100},
+		components.Diet{Plant: true, DetectRadius: 100, EatRadius: 20, EatRate: 10},
+		components.Energy{Current: 50, Max: 100},
+		components.FoodSource{Animal: true},
+	)
+	prey := addEntity(t, s,
+		components.Position{X: 105, Y: 100},
+		components.Energy{Current: 50, Max: 100},
+		components.FoodSource{Plant: true},
+		components.Poison{Strength: 10},
+	)
+
+	s.Index.Rebuild(s.World)
+	Feeding(s, 1.0)
+
+	mem, ok := ecs.Get[components.PoisonMemory](s.World, eater)
+	if !ok || mem.Source != uint64(prey) {
+		t.Fatalf("едок должен запомнить ядовитый источник, получили %+v ok=%v", mem, ok)
+	}
+}

@@ -41,6 +41,16 @@ func spawnFromTemplate(w *ecs.World, e ecs.Entity, x, y float64, t TemplateConfi
 			return err
 		}
 	}
+	if t.PoisonStrength > 0 {
+		if err := ecs.Add(w, e, components.Poison{Strength: t.PoisonStrength}); err != nil {
+			return err
+		}
+	}
+	if t.PoisonResistance > 0 {
+		if err := ecs.Add(w, e, components.PoisonResistance{Level: t.PoisonResistance}); err != nil {
+			return err
+		}
+	}
 	if err := ecs.Add(w, e, t.Reproduction); err != nil {
 		return err
 	}

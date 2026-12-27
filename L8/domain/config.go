@@ -13,6 +13,8 @@ type TemplateConfig struct {
 	Flee               *components.Flee
 	Reproduction       components.Reproduction
 	Renderable         components.Renderable
+	PoisonStrength     float64
+	PoisonResistance   float64
 }
 
 type Config struct {
@@ -28,6 +30,10 @@ type Config struct {
 	ExtraMutationChance     float64
 	MutationDelta           float64
 	MutationDiet            components.Diet
+	MutationPoisonChance    float64
+	MutationPoisonStrength  float64
+	MutationResistChance    float64
+	MutationResistLevel     float64
 }
 
 func DefaultConfig() Config {
@@ -42,6 +48,10 @@ func DefaultConfig() Config {
 		ExtraMutationChance:    2.0,
 		MutationDelta:          2.2,
 		MutationDiet:           components.Diet{Plant: true, DetectRadius: 60, EatRadius: 25, EatRate: 5},
+		MutationPoisonChance:   0.2,
+		MutationPoisonStrength: 5,
+		MutationResistChance:   0.2,
+		MutationResistLevel:    0.4,
 		Plant: TemplateConfig{
 			InitialEnergy:      30,
 			MaxEnergy:          100,
@@ -82,6 +92,7 @@ func DefaultConfig() Config {
 			MovementSpeed:  70,
 			EnergyPerMeter: 0.15,
 			Diet:           components.Diet{Animal: true, DetectRadius: 250, EatRadius: 12, EatRate: 25},
+			PoisonStrength: 4,
 			Reproduction: components.Reproduction{
 				Threshold:          0.7,
 				Interval:           10,
