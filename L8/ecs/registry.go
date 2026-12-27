@@ -3,6 +3,7 @@ package ecs
 import (
 	"fmt"
 	"reflect"
+	"slices"
 )
 
 type Entity uint64
@@ -111,6 +112,7 @@ func (w *World) Query(types ...reflect.Type) []Entity {
 			result = append(result, e)
 		}
 	}
+	slices.Sort(result) // порядок map случаен, а от него зависит повторяемость по seed
 	return result
 }
 
