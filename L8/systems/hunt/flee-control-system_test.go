@@ -42,6 +42,12 @@ func addEntity(t *testing.T, s *domain.Simulation, comps ...any) ecs.Entity {
 			err = ecs.Add(s.World, e, v)
 		case components.Velocity:
 			err = ecs.Add(s.World, e, v)
+		case components.Fleeing:
+			err = ecs.Add(s.World, e, v)
+		case components.PoisonMemory:
+			err = ecs.Add(s.World, e, v)
+		case components.Wander:
+			err = ecs.Add(s.World, e, v)
 		default:
 			t.Fatalf("неизвестный компонент %T", c)
 		}

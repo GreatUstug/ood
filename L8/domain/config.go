@@ -18,6 +18,9 @@ type TemplateConfig struct {
 }
 
 type Config struct {
+	WanderInterval          float64 // секунд между сменами направления
+	FoodDistanceBias        float64 // метры, добавляемые к расстоянию при оценке пищи
+	MaxPredictTime          float64 // секунд упреждения при преследовании
 	WorldWidth, WorldHeight float64
 	DT                      float64
 	CellSize                float64
@@ -38,6 +41,9 @@ type Config struct {
 
 func DefaultConfig() Config {
 	return Config{
+		WanderInterval:         2,
+		FoodDistanceBias:       20,
+		MaxPredictTime:         1,
 		WorldWidth:             1000,
 		WorldHeight:            1000,
 		DT:                     1.0 / 30.0,
@@ -73,7 +79,7 @@ func DefaultConfig() Config {
 			Metabolism:     2,
 			MovementSpeed:  40,
 			EnergyPerMeter: 0.1,
-			Diet:           components.Diet{Plant: true, DetectRadius: 150, EatRadius: 10, EatRate: 20},
+			Diet:           components.Diet{Plant: true, DetectRadius: 150, EatRadius: 10, EatRate: 20, Hunger: 0.8},
 			Flee:           &components.Flee{DetectRadius: 120, Speed: 60},
 			Reproduction: components.Reproduction{
 				Threshold:          0.7,
@@ -91,7 +97,7 @@ func DefaultConfig() Config {
 			Metabolism:     3,
 			MovementSpeed:  70,
 			EnergyPerMeter: 0.15,
-			Diet:           components.Diet{Animal: true, DetectRadius: 250, EatRadius: 12, EatRate: 25},
+			Diet:           components.Diet{Animal: true, DetectRadius: 250, EatRadius: 12, EatRate: 25, Hunger: 0.8},
 			Reproduction: components.Reproduction{
 				Threshold:          0.7,
 				Interval:           10,

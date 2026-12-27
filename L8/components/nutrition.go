@@ -10,6 +10,7 @@ type Diet struct {
 	DetectRadius float64
 	EatRadius    float64
 	EatRate      float64
+	Hunger       float64
 }
 
 type Flee struct {

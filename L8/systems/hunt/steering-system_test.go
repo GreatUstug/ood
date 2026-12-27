@@ -101,6 +101,8 @@ func TestSteeringDoesNotOverrideFlee(t *testing.T) {
 	herb := addEntity(t, s,
 		components.Position{X: 100, Y: 100},
 		components.Velocity{VX: -50, VY: 0}, // Flee уже задал
+		components.Flee{DetectRadius: 100, Speed: 50},
+		components.Fleeing{},
 		components.Movement{Speed: 40, EnergyPerMeter: 0.1},
 		components.Diet{Plant: true, DetectRadius: 200, EatRadius: 10, EatRate: 20},
 		components.FoodSource{Animal: true},

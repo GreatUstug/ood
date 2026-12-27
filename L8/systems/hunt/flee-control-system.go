@@ -8,6 +8,7 @@ import (
 	"reflect"
 )
 
+// Flee уводит организм от угроз. Чем ближе угроза, тем сильнее она влияет.
 func Flee(s *domain.Simulation, dt float64) {
 	entities := s.World.Query(
 		reflect.TypeOf(components.Position{}),
@@ -25,7 +26,7 @@ func Flee(s *domain.Simulation, dt float64) {
 		}
 
 		candidates := s.Index.QueryRadius(s.World, pos.X, pos.Y, flee.DetectRadius, e)
-		var sumX, sumY float64
+		var dx, dy float64
 		var count int
 		nearestDist := math.Inf(1)
 		var nearestX, nearestY float64
@@ -38,50 +39,53 @@ func Flee(s *domain.Simulation, dt float64) {
 			if !ok {
 				continue
 			}
-			sumX += opos.X
-			sumY += opos.Y
 			count++
 
-			d := math.Hypot(opos.X-pos.X, opos.Y-pos.Y)
+			awayX, awayY := pos.X-opos.X, pos.Y-opos.Y
+			d := math.Hypot(awayX, awayY)
 			if d < nearestDist {
 				nearestDist = d
-				nearestX = opos.X
-				nearestY = opos.Y
+				nearestX, nearestY = opos.X, opos.Y
+			}
+			if d > 0 {
+				// единичный вектор от угрозы с весом 1/d
+				dx += awayX / (d * d)
+				dy += awayY / (d * d)
 			}
 		}
 
 		if count == 0 {
+			calmDown(s, e)
 			continue
 		}
 
-		avgX := sumX / float64(count)
-		avgY := sumY / float64(count)
-
-		dx := pos.X - avgX
-		dy := pos.Y - avgY
-
-		if dx == 0 && dy == 0 {
-			dx = pos.X - nearestX
-			dy = pos.Y - nearestY
+		// угрозы уравновесили друг друга — уходим от ближайшей
+		if math.Hypot(dx, dy) < 1e-12 {
+			dx, dy = pos.X-nearestX, pos.Y-nearestY
 		}
 		if dx == 0 && dy == 0 {
 			dx = 1
-			dy = 0
 		}
 
 		length := math.Hypot(dx, dy)
-		if length == 0 {
-			continue
-		}
-		dx /= length
-		dy /= length
-
 		vel := components.Velocity{
-			VX: dx * flee.Speed,
-			VY: dy * flee.Speed,
+			VX: dx / length * flee.Speed,
+			VY: dy / length * flee.Speed,
 		}
 		if err := ecs.Update(s.World, e, vel); err != nil {
 			continue
 		}
+		if !ecs.Has[components.Fleeing](s.World, e) {
+			_ = ecs.Add(s.World, e, components.Fleeing{})
+		}
 	}
+}
+
+// calmDown снимает метку бегства и заставляет выбрать новое направление.
+func calmDown(s *domain.Simulation, e ecs.Entity) {
+	if !ecs.Has[components.Fleeing](s.World, e) {
+		return
+	}
+	ecs.Remove[components.Fleeing](s.World, e)
+	ecs.Remove[components.Wander](s.World, e)
 }

@@ -43,7 +43,11 @@ func Movement(s *domain.Simulation, dt float64) {
 		}
 
 		dist := math.Hypot(dx, dy)
-		maxDist := mov.Speed * dt
+		maxSpeed := mov.Speed
+		if flee, ok := ecs.Get[components.Flee](s.World, e); ok && ecs.Has[components.Fleeing](s.World, e) {
+			maxSpeed = flee.Speed
+		}
+		maxDist := maxSpeed * dt
 		if dist > maxDist && dist > 0 {
 			scale := maxDist / dist
 			dx *= scale
