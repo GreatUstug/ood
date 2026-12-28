@@ -28,9 +28,9 @@ func NewRevokeService(
 	}
 }
 
-// Разобраться. Можно ли прийти на отмененное мероприятие
-// Разобраться с пользователями
-// Именование отработать
+// todo: Разобраться. Можно ли прийти на отмененное мероприятие
+// todo: Разобраться с пользователями
+// todo: Именование отработать
 func (s *RevokeService) RevokeInvitation(invID domain.InvitationID) error {
 	currUserID, _ := s.identity.CurrentUser()
 

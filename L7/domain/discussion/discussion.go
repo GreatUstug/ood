@@ -46,7 +46,7 @@ func (d Discussion) Post(msg Message, decision access.Decision) (Discussion, err
 
 	return Discussion{
 		eventID:  d.eventID,
-		messages: d.messages,
+		messages: append(append([]Message(nil), d.messages...), msg),
 	}, nil
 }
 

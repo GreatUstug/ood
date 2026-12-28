@@ -45,7 +45,7 @@ func (s *GuestService) InviteGuest(eventID domain.EventID, email string) (*invit
 	if err == nil && existing != nil {
 		return existing, nil
 	}
-	newInv := invitation.NewInvitation(domain.InvitationID("inv-"+email), eventID, email)
+	newInv := invitation.NewInvitation(domain.InvitationID("inv-"+string(eventID)+"-"+email), eventID, email)
 
 	if err = s.invitations.Save(&newInv); err != nil {
 		return nil, err

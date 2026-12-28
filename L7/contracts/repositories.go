@@ -2,7 +2,6 @@ package contracts
 
 import (
 	"L7/domain"
-	"L7/domain/access"
 	"L7/domain/discussion"
 	"L7/domain/invitation"
 )
@@ -17,17 +16,4 @@ type InvitationRepo interface {
 type DiscussionRepo interface {
 	Save(disc *discussion.Discussion) error
 	FindByEvent(eventID domain.EventID) (*discussion.Discussion, error)
-	GetOrCreate(eventID domain.EventID) (*discussion.Discussion, error)
-}
-
-type EventQueryService interface {
-	GetEventRef(eventID domain.EventID) (access.EventRef, error)
-}
-
-type IdentityProvider interface {
-	CurrentUser() (domain.UserID, string)
-}
-
-type ParticipantPublisher interface {
-	Publish(eventID domain.EventID, participantIDs []domain.UserID) error
 }
