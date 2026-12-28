@@ -22,13 +22,11 @@ type AcceptedInvitations interface {
 	FindAcceptedByEvent(eventID domain.EventID) ([]*invitation.Invitation, error)
 }
 
-// GuestInvitations — то, что нужно для приглашения гостя.
 type GuestInvitations interface {
 	InvitationByEmail
 	InvitationSaver
 }
 
-// ParticipationInvitations — то, что нужно для принятия и отзыва.
 type ParticipationInvitations interface {
 	InvitationByID
 	InvitationSaver

@@ -7,7 +7,6 @@ import (
 	"L7/domain/access"
 )
 
-// ErrEventNotFound — часть контракта EventQueryService.
 var ErrEventNotFound = errors.New("event not found")
 
 type EventQueryService interface {

@@ -18,9 +18,9 @@ type TemplateConfig struct {
 }
 
 type Config struct {
-	WanderInterval          float64 // секунд между сменами направления
-	FoodDistanceBias        float64 // метры, добавляемые к расстоянию при оценке пищи
-	MaxPredictTime          float64 // секунд упреждения при преследовании
+	WanderInterval          float64
+	FoodDistanceBias        float64
+	MaxPredictTime          float64
 	WorldWidth, WorldHeight float64
 	DT                      float64
 	CellSize                float64

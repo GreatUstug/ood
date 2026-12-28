@@ -48,7 +48,7 @@ func (s *Store[T]) Entities() []Entity {
 	return out
 }
 
-// anyStore — общий интерфейс для операций, не зависящих от типа T.
+// anyStore - общий интерфейс для операций, не зависящих от типа T.
 type anyStore interface {
 	Has(Entity) bool
 	Remove(Entity)

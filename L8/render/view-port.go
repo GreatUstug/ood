@@ -50,8 +50,7 @@ func (v *Viewport) Pan(dx, dy float64) {
 	v.clamp()
 }
 
-// ZoomAt меняет масштаб так, чтобы точка мира под (sx, sy) осталась на месте,
-// насколько это позволяют границы мира.
+// ZoomAt меняет масштаб так, чтобы точка мира под (sx, sy) осталась на месте, насколько это позволяют границы мира.
 func (v *Viewport) ZoomAt(sx, sy, factor float64) {
 	wx, wy := v.ScreenToWorld(sx, sy)
 	v.zoom = math.Max(minZoom, math.Min(maxZoom, v.zoom*factor))

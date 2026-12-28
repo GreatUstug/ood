@@ -41,7 +41,6 @@ func (w *World) Flush() {
 	}
 }
 
-// storeFor возвращает типизированный store для T, создавая его при необходимости.
 func storeFor[T any](w *World) *Store[T] {
 	typ := reflect.TypeOf((*T)(nil)).Elem()
 	if s, ok := w.stores[typ]; ok {
@@ -52,7 +51,6 @@ func storeFor[T any](w *World) *Store[T] {
 	return s
 }
 
-// storeByType возвращает store по reflect.Type как anyStore.
 func (w *World) storeByType(typ reflect.Type) (anyStore, bool) {
 	s, ok := w.stores[typ]
 	if !ok {
@@ -112,15 +110,13 @@ func (w *World) Query(types ...reflect.Type) []Entity {
 			result = append(result, e)
 		}
 	}
-	slices.Sort(result) // порядок map случаен, а от него зависит повторяемость по seed
+	slices.Sort(result)
 	return result
 }
 
 func (w *World) IsDead(e Entity) bool {
 	return w.dead[e]
 }
-
-// --- Дженерик-обёртки, основной путь ---
 
 func Add[T any](w *World, entity Entity, comp T) error {
 	s := storeFor[T](w)
