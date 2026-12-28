@@ -26,7 +26,7 @@ func Feeding(s *domain.Simulation, dt float64) {
 			continue
 		}
 		eaterEnergy, ok := ecs.Get[components.Energy](s.World, eater)
-		if !ok {
+		if !ok || eaterEnergy.Current <= 0 {
 			continue
 		}
 

@@ -22,7 +22,7 @@ const (
 	screenW          = 780
 	screenH          = 770
 	maxStepsPerFrame = 30
-	zoomStep         = 0.5
+	zoomStep         = 1.15
 	panSpeed         = 10.0
 	sampleInterval   = 0.5
 )
@@ -208,26 +208,29 @@ func (g *Game) Update() error {
 	now := time.Now()
 	realDT := now.Sub(g.lastTime).Seconds()
 	g.lastTime = now
-	g.accum += realDT * g.speedMult
 
-	steps := 0
-	for g.accum >= g.sim.Cfg.DT && steps < maxStepsPerFrame {
-		systems.Step(g.sim, g.sim.Cfg.DT)
-		g.accum -= g.sim.Cfg.DT
-		steps++
-	}
-	if steps == maxStepsPerFrame {
-		g.accum = 0
+	if !g.paused {
+		g.accum += realDT * g.speedMult
+
+		steps := 0
+		for g.accum >= g.sim.Cfg.DT && steps < maxStepsPerFrame {
+			systems.Step(g.sim, g.sim.Cfg.DT)
+			g.accum -= g.sim.Cfg.DT
+			steps++
+		}
+		if steps == maxStepsPerFrame {
+			g.accum = 0
+		}
+
+		g.sampleAccum += realDT * g.speedMult
+		if g.sampleAccum >= sampleInterval {
+			g.sampleAccum -= sampleInterval
+			g.history.Add(render.SamplePopulation(g.sim))
+		}
 	}
 
-	if g.selected != 0 && g.sim.World.IsDead(g.selected) {
+	if g.selected != 0 && !ecs.Has[components.Position](g.sim.World, g.selected) {
 		g.selected = 0
-	}
-
-	g.sampleAccum += realDT * g.speedMult
-	if g.sampleAccum >= sampleInterval {
-		g.sampleAccum -= sampleInterval
-		g.history.Add(render.SamplePopulation(g.sim))
 	}
 
 	return nil
