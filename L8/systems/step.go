@@ -12,7 +12,7 @@ func Step(s *domain.Simulation, dt float64) {
 	energy.Photosynthesis(s, dt)
 	energy.Metabolism(s, dt)
 	hunt.Flee(s, dt)
-	hunt.Steering(s, dt)
+	hunt.Steering(s)
 	movement.Movement(s, dt)
 	hunt.Feeding(s, dt)
 	live.Reproduction(s)

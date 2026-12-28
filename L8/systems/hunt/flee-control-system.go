@@ -8,7 +8,6 @@ import (
 	"reflect"
 )
 
-// Flee уводит организм от угроз. Чем ближе угроза, тем сильнее она влияет.
 func Flee(s *domain.Simulation, dt float64) {
 	entities := s.World.Query(
 		reflect.TypeOf(components.Position{}),
@@ -48,7 +47,6 @@ func Flee(s *domain.Simulation, dt float64) {
 				nearestX, nearestY = opos.X, opos.Y
 			}
 			if d > 0 {
-				// единичный вектор от угрозы с весом 1/d
 				dx += awayX / (d * d)
 				dy += awayY / (d * d)
 			}
@@ -59,7 +57,6 @@ func Flee(s *domain.Simulation, dt float64) {
 			continue
 		}
 
-		// угрозы уравновесили друг друга — уходим от ближайшей
 		if math.Hypot(dx, dy) < 1e-12 {
 			dx, dy = pos.X-nearestX, pos.Y-nearestY
 		}
@@ -81,7 +78,7 @@ func Flee(s *domain.Simulation, dt float64) {
 	}
 }
 
-// calmDown снимает метку бегства и заставляет выбрать новое направление.
+// calmDown снимает метку бегства
 func calmDown(s *domain.Simulation, e ecs.Entity) {
 	if !ecs.Has[components.Fleeing](s.World, e) {
 		return

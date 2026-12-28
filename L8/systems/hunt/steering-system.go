@@ -8,9 +8,7 @@ import (
 	"reflect"
 )
 
-// Steering выбирает направление: голодный идёт к пище, остальные блуждают.
-// Убегающих не трогает: у бегства приоритет.
-func Steering(s *domain.Simulation, dt float64) {
+func Steering(s *domain.Simulation) {
 	entities := s.World.Query(
 		reflect.TypeOf(components.Position{}),
 		reflect.TypeOf(components.Velocity{}),

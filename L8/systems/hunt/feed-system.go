@@ -43,10 +43,7 @@ func Feeding(s *domain.Simulation, dt float64) {
 			if s.World.IsDead(prey) {
 				continue
 			}
-			if !canEat(s, eater, prey) {
-				continue
-			}
-			if avoidsPoison(s, eater, prey) {
+			if !canEat(s, eater, prey) || avoidsPoison(s, eater, prey) {
 				continue
 			}
 			preyEnergy, ok := ecs.Get[components.Energy](s.World, prey)

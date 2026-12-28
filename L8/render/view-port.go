@@ -43,14 +43,14 @@ func (v Viewport) ScreenToWorld(sx, sy float64) (float64, float64) {
 	return v.CamX + (sx-v.X)/v.Scale, v.CamY + (sy-v.Y)/v.Scale
 }
 
-// Pan сдвигает изображение на (dx, dy) пикселей.
+// Pan сдвигает изображение на n пикселей.
 func (v *Viewport) Pan(dx, dy float64) {
 	v.CamX -= dx / v.Scale
 	v.CamY -= dy / v.Scale
 	v.clamp()
 }
 
-// ZoomAt меняет масштаб так, чтобы точка мира под (sx, sy) осталась на месте, насколько это позволяют границы мира.
+// ZoomAt меняет масштаб так, чтобы точка мира осталась на месте, насколько это позволяют границы мира.
 func (v *Viewport) ZoomAt(sx, sy, factor float64) {
 	wx, wy := v.ScreenToWorld(sx, sy)
 	v.zoom = math.Max(minZoom, math.Min(maxZoom, v.zoom*factor))
@@ -65,7 +65,7 @@ func (v *Viewport) clamp() {
 	v.CamY = clampAxis(v.CamY, v.H/v.Scale, v.worldH)
 }
 
-// clampAxis не даёт увести вид за край мира; если мир меньше окна, центрирует его.
+// clampAxis не даёт увести вид за край мира;
 func clampAxis(cam, visible, world float64) float64 {
 	if visible >= world {
 		return (world - visible) / 2

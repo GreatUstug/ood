@@ -1,4 +1,4 @@
-package PostService
+package MessageService
 
 import (
 	"L7/contracts"
@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-type PostService struct {
+type MessageService struct {
 	events      contracts.EventQueryService
 	identity    contracts.IdentityProvider
 	invitations contracts.InvitationByEmail
@@ -24,8 +24,8 @@ func NewPostService(
 	invitations contracts.InvitationByEmail,
 	discussions contracts.DiscussionWriter,
 	policy *access.GuestAccessPolicy,
-) *PostService {
-	return &PostService{
+) *MessageService {
+	return &MessageService{
 		events:      events,
 		identity:    identity,
 		invitations: invitations,
@@ -34,7 +34,7 @@ func NewPostService(
 	}
 }
 
-func (s *PostService) PostMessage(eventID domain.EventID, text string) error {
+func (s *MessageService) PostMessage(eventID domain.EventID, text string) error {
 	currUserID, currEmail := s.identity.CurrentUser()
 
 	ref, err := s.events.GetEventRef(eventID)

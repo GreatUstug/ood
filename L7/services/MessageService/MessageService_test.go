@@ -1,4 +1,4 @@
-package PostService
+package MessageService
 
 import (
 	"L7/domain"

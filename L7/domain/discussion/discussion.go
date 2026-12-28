@@ -19,6 +19,7 @@ func (d Discussion) EventID() domain.EventID {
 	return d.eventID
 }
 
+// todo: почему все-таки копирование
 // Post возвращает новое обсуждение, исходное не меняется.
 func (d Discussion) Post(msg Message, decision access.Decision) (Discussion, error) {
 	if !decision.Allow {

@@ -10,7 +10,7 @@ type Entity uint64
 
 type World struct {
 	nextID Entity
-	stores map[reflect.Type]any // reflect.Type -> *Store[T]
+	stores map[reflect.Type]any
 	dead   map[Entity]bool
 }
 

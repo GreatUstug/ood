@@ -8,7 +8,7 @@ import (
 	"L7/services/DiscussionService"
 	"L7/services/GuestService"
 	"L7/services/InvitationService"
-	"L7/services/PostService"
+	"L7/services/MessageService"
 	"L7/services/RevokeService"
 	"fmt"
 )
@@ -30,7 +30,7 @@ func main() {
 	inviteSvc := GuestService.NewGuestService(eventQuery, identity, invRepo)
 	acceptSvc := InvitationService.NewInvitationService(eventQuery, identity, invRepo, publisher)
 	revokeSvc := RevokeService.NewRevokeService(eventQuery, identity, invRepo, publisher)
-	postSvc := PostService.NewPostService(eventQuery, identity, invRepo, discRepo, access.NewGuestAccessPolicy())
+	postSvc := MessageService.NewPostService(eventQuery, identity, invRepo, discRepo, access.NewGuestAccessPolicy())
 	readSvc := DiscussionService.NewDiscussionService(eventQuery, identity, invRepo, discRepo, access.NewGuestAccessPolicy())
 
 	fmt.Println("=== Начало работы сервиса ===")
