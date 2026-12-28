@@ -10,14 +10,14 @@ import (
 type RevokeService struct {
 	events      contracts.EventQueryService
 	identity    contracts.IdentityProvider
-	invitations contracts.InvitationRepo
+	invitations contracts.ParticipationInvitations
 	publisher   contracts.ParticipantPublisher
 }
 
 func NewRevokeService(
 	events contracts.EventQueryService,
 	identity contracts.IdentityProvider,
-	invitations contracts.InvitationRepo,
+	invitations contracts.ParticipationInvitations,
 	publisher contracts.ParticipantPublisher,
 ) *RevokeService {
 	return &RevokeService{
@@ -28,9 +28,6 @@ func NewRevokeService(
 	}
 }
 
-// todo: Разобраться. Можно ли прийти на отмененное мероприятие
-// todo: Разобраться с пользователями
-// todo: Именование отработать
 func (s *RevokeService) RevokeInvitation(invID domain.InvitationID) error {
 	currUserID, _ := s.identity.CurrentUser()
 
@@ -39,7 +36,7 @@ func (s *RevokeService) RevokeInvitation(invID domain.InvitationID) error {
 		return err
 	}
 	if inv == nil {
-		return services.ErrNotFound
+		return services.ErrInvitationNotFound
 	}
 
 	ref, err := s.events.GetEventRef(inv.EventID())
@@ -49,7 +46,7 @@ func (s *RevokeService) RevokeInvitation(invID domain.InvitationID) error {
 	if currUserID != ref.OrganizerID {
 		return services.ErrForbidden
 	}
-	if ref.Status != access.StatusActive {
+	if ref.State != access.EventActive {
 		return services.ErrEventCancelled
 	}
 
@@ -62,10 +59,10 @@ func (s *RevokeService) RevokeInvitation(invID domain.InvitationID) error {
 		return err
 	}
 
-	acceptedInvs, _ := s.invitations.FindAcceptedByEvent(newInv.EventID())
-	var participantIDs []domain.UserID
-	for _, a := range acceptedInvs {
-		participantIDs = append(participantIDs, a.AcceptedUserID())
+	accepted, err := s.invitations.FindAcceptedByEvent(newInv.EventID())
+	if err != nil {
+		return err
 	}
-	return s.publisher.Publish(newInv.EventID(), participantIDs)
+
+	return s.publisher.Publish(newInv.EventID(), services.ParticipantIDs(accepted))
 }

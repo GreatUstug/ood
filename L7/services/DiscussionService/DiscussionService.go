@@ -1,4 +1,4 @@
-package DiscusionService
+package DiscussionService
 
 import (
 	"L7/contracts"
@@ -11,16 +11,16 @@ import (
 type DiscussionService struct {
 	events      contracts.EventQueryService
 	identity    contracts.IdentityProvider
-	invitations contracts.InvitationRepo
-	discussions contracts.DiscussionRepo
+	invitations contracts.InvitationByEmail
+	discussions contracts.DiscussionReader
 	policy      *access.GuestAccessPolicy
 }
 
 func NewDiscussionService(
 	events contracts.EventQueryService,
 	identity contracts.IdentityProvider,
-	invitations contracts.InvitationRepo,
-	discussions contracts.DiscussionRepo,
+	invitations contracts.InvitationByEmail,
+	discussions contracts.DiscussionReader,
 	policy *access.GuestAccessPolicy,
 ) *DiscussionService {
 	return &DiscussionService{

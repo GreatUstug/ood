@@ -10,14 +10,14 @@ import (
 type InvitationService struct {
 	events      contracts.EventQueryService
 	identity    contracts.IdentityProvider
-	invitations contracts.InvitationRepo
+	invitations contracts.ParticipationInvitations
 	publisher   contracts.ParticipantPublisher
 }
 
 func NewInvitationService(
 	events contracts.EventQueryService,
 	identity contracts.IdentityProvider,
-	invitations contracts.InvitationRepo,
+	invitations contracts.ParticipationInvitations,
 	publisher contracts.ParticipantPublisher,
 ) *InvitationService {
 	return &InvitationService{
@@ -34,7 +34,7 @@ func (s *InvitationService) AcceptInvite(invID domain.InvitationID) error {
 		return err
 	}
 	if inv == nil {
-		return services.ErrNotFound
+		return services.ErrInvitationNotFound
 	}
 	if inv.Email() != currentEmail {
 		return services.ErrForbidden
@@ -43,7 +43,7 @@ func (s *InvitationService) AcceptInvite(invID domain.InvitationID) error {
 	if err != nil {
 		return err
 	}
-	if ref.Status != access.StatusActive {
+	if ref.State != access.EventActive {
 		return services.ErrEventCancelled
 	}
 	newInv, err := inv.Accept(currUserID)
@@ -55,14 +55,10 @@ func (s *InvitationService) AcceptInvite(invID domain.InvitationID) error {
 		return err
 	}
 
-	acceptedInvs, _ := s.invitations.FindAcceptedByEvent(newInv.EventID())
-
-	var participantIDs []domain.UserID
-	for _, a := range acceptedInvs {
-		participantIDs = append(participantIDs, a.AcceptedUserID())
+	accepted, err := s.invitations.FindAcceptedByEvent(newInv.EventID())
+	if err != nil {
+		return err
 	}
 
-	_ = s.publisher.Publish(newInv.EventID(), participantIDs)
-
-	return nil
+	return s.publisher.Publish(newInv.EventID(), services.ParticipantIDs(accepted))
 }

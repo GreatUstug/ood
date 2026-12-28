@@ -16,8 +16,8 @@ func TestAcceptInvitationService(t *testing.T) {
 	guestEmail := "guest@example.com"
 	organizerID := domain.UserID("org-1")
 
-	activeRef := access.EventRef{ID: "event-1", OrganizerID: organizerID, Status: access.StatusActive}
-	cancelledRef := access.EventRef{ID: "event-1", OrganizerID: organizerID, Status: access.StatusCancelled}
+	activeRef := access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.EventActive}
+	cancelledRef := access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.EventCancelled}
 
 	tests := []struct {
 		name          string
@@ -74,7 +74,7 @@ func TestAcceptInvitationService(t *testing.T) {
 			eventRef:      activeRef,
 			invID:         "non-existent-id",
 			putInRepo:     false,
-			expectedError: services.ErrNotFound,
+			expectedError: services.ErrInvitationNotFound,
 		},
 	}
 

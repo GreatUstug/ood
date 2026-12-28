@@ -6,22 +6,23 @@ import (
 	"L7/domain/access"
 	"L7/domain/discussion"
 	"L7/services"
+	"strconv"
 	"time"
 )
 
 type PostService struct {
 	events      contracts.EventQueryService
 	identity    contracts.IdentityProvider
-	invitations contracts.InvitationRepo
-	discussions contracts.DiscussionRepo
+	invitations contracts.InvitationByEmail
+	discussions contracts.DiscussionWriter
 	policy      *access.GuestAccessPolicy
 }
 
 func NewPostService(
 	events contracts.EventQueryService,
 	identity contracts.IdentityProvider,
-	invitations contracts.InvitationRepo,
-	discussions contracts.DiscussionRepo,
+	invitations contracts.InvitationByEmail,
+	discussions contracts.DiscussionWriter,
 	policy *access.GuestAccessPolicy,
 ) *PostService {
 	return &PostService{
@@ -53,13 +54,14 @@ func (s *PostService) PostMessage(eventID domain.EventID, text string) error {
 		return err
 	}
 
-	msg := discussion.Message{
-		ID:        "msg-" + time.Now().Format("150405"),
-		AuthorID:  currUserID,
-		EventID:   eventID,
-		Text:      text,
-		CreatedAt: time.Now(),
-	}
+	now := time.Now()
+	msg := discussion.NewMessage(
+		"msg-"+strconv.FormatInt(now.UnixNano(), 10),
+		currUserID,
+		eventID,
+		text,
+		now,
+	)
 
 	newDisc, err := disc.Post(msg, decision)
 	if err != nil {

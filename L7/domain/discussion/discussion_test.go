@@ -12,13 +12,7 @@ import (
 
 func TestDiscussion_Post_Success(t *testing.T) {
 	disc := NewDiscussion("event-1")
-	msg := Message{
-		ID:        "msg-1",
-		AuthorID:  "user-1",
-		EventID:   "event-1",
-		Text:      "Привет!",
-		CreatedAt: time.Now(),
-	}
+	msg := NewMessage("msg-1", "user-1", "event-1", "Привет!", time.Now())
 
 	allow := access.Decision{Allow: true}
 	newDisc, err := disc.Post(msg, allow)
@@ -27,7 +21,7 @@ func TestDiscussion_Post_Success(t *testing.T) {
 	messages, err := newDisc.Read(allow)
 	require.NoError(t, err)
 	assert.Len(t, messages, 1)
-	assert.Equal(t, "Привет!", messages[0].Text)
+	assert.Equal(t, "Привет!", messages[0].Text())
 
 	oldMessages, _ := disc.Read(allow)
 	assert.Empty(t, oldMessages)
@@ -35,7 +29,7 @@ func TestDiscussion_Post_Success(t *testing.T) {
 
 func TestDiscussion_Post_Denied(t *testing.T) {
 	disc := NewDiscussion("event-1")
-	msg := Message{ID: "msg-1", AuthorID: "user-1", EventID: "event-1", Text: "hi"}
+	msg := NewMessage("msg-1", "user-1", "event-1", "hi", time.Now())
 
 	deny := access.Decision{Allow: false, Reason: "not accepted"}
 	_, err := disc.Post(msg, deny)
@@ -48,7 +42,7 @@ func TestDiscussion_Post_Denied(t *testing.T) {
 
 func TestDiscussion_Post_WrongEvent(t *testing.T) {
 	disc := NewDiscussion("event-1")
-	msg := Message{ID: "msg-1", AuthorID: "user-1", EventID: "event-2", Text: "hi"}
+	msg := NewMessage("msg-1", "user-1", "event-2", "hi", time.Now())
 
 	_, err := disc.Post(msg, access.Decision{Allow: true})
 	assert.ErrorIs(t, err, ErrMsgNotBelongsEvent)

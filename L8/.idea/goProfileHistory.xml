@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="GoProfileHistory">
+    <profile entry="C:\Users\maxim\GoLandProfiles\go_build_L8-allocs-2026-12-21-071829-679.pprof">
+      <GoProfileMapEntry>
+        <option name="buildAnchorMillis" value="1797826691885" />
+        <option name="file" value="go_build_L8-allocs-2026-12-21-071829-679.pprof" />
+        <option name="ours" value="true" />
+        <option name="profileType" value="ALLOCS" />
+      </GoProfileMapEntry>
+    </profile>
+  </component>
+</project>

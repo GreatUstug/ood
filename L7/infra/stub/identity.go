@@ -11,7 +11,7 @@ func NewIdentity() *Identity {
 	return &Identity{}
 }
 
-func (i *Identity) SetCurrUser(id domain.UserID, email string) {
+func (i *Identity) SetCurrentUser(id domain.UserID, email string) {
 	i.currentUserID = id
 	i.currentEmail = email
 }

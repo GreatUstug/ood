@@ -5,11 +5,10 @@ import (
 	"L7/domain/invitation"
 )
 
-// todo: Status - переименовать
 type EventRef struct {
 	ID          domain.EventID
 	OrganizerID domain.UserID
-	Status      domain.EventStatus
+	State       domain.EventState
 }
 
 type Decision struct {
@@ -36,7 +35,7 @@ func (p *GuestAccessPolicy) CanReadGiftList(ref EventRef, inv *invitation.Invita
 }
 
 func (p *GuestAccessPolicy) checkAccess(ref EventRef, inv *invitation.Invitation, currUser domain.UserID, currEmail string, isDiscussion bool) Decision {
-	if ref.Status != StatusActive {
+	if ref.State != EventActive {
 		return Decision{Allow: false, Reason: "event is cancelled"}
 	}
 
@@ -49,6 +48,10 @@ func (p *GuestAccessPolicy) checkAccess(ref EventRef, inv *invitation.Invitation
 
 	if inv == nil {
 		return Decision{Allow: false, Reason: "no invitation for current user"}
+	}
+
+	if inv.EventID() != ref.ID {
+		return Decision{Allow: false, Reason: "inv belongs to another event"}
 	}
 
 	if inv.Status() != invitation.StatusAccepted {

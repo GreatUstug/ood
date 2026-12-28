@@ -11,13 +11,13 @@ import (
 type GuestService struct {
 	events      contracts.EventQueryService
 	identity    contracts.IdentityProvider
-	invitations contracts.InvitationRepo
+	invitations contracts.GuestInvitations
 }
 
 func NewGuestService(
 	events contracts.EventQueryService,
 	identity contracts.IdentityProvider,
-	invitations contracts.InvitationRepo,
+	invitations contracts.GuestInvitations,
 ) *GuestService {
 	return &GuestService{
 		events:      events,
@@ -35,7 +35,7 @@ func (s *GuestService) InviteGuest(eventID domain.EventID, email string) (*invit
 	if currentUserID != ref.OrganizerID {
 		return nil, services.ErrForbidden
 	}
-	if ref.Status != access.StatusActive {
+	if ref.State != access.EventActive {
 		return nil, services.ErrEventCancelled
 	}
 	if email == currentEmail {

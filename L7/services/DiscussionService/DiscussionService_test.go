@@ -1,4 +1,4 @@
-package DiscusionService
+package DiscussionService
 
 import (
 	"L7/domain"
@@ -7,6 +7,7 @@ import (
 	"L7/domain/invitation"
 	"L7/services"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -17,7 +18,7 @@ func TestReadDiscussionService(t *testing.T) {
 	guestEmail := "guest@example.com"
 	organizerID := domain.UserID("org-1")
 
-	activeEvent := access.EventRef{ID: "event-1", OrganizerID: organizerID, Status: access.StatusActive}
+	activeEvent := access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.EventActive}
 
 	tests := []struct {
 		name          string
@@ -62,9 +63,7 @@ func TestReadDiscussionService(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			baseDisc := discussion.NewDiscussion("event-1")
-			disc, _ := baseDisc.Post(discussion.Message{
-				ID: "msg-1", AuthorID: guestID, EventID: "event-1", Text: "Привет!",
-			}, access.Decision{Allow: true})
+			disc, _ := baseDisc.Post(discussion.NewMessage("msg-1", guestID, "event-1", "Привет!", time.Now()), access.Decision{Allow: true})
 
 			repoInv := &services.MockInvitationRepo{
 				Items: map[domain.InvitationID]*invitation.Invitation{},
@@ -93,7 +92,7 @@ func TestReadDiscussionService(t *testing.T) {
 			} else {
 				require.NoError(t, err)
 				assert.Len(t, messages, 1)
-				assert.Equal(t, "Привет!", messages[0].Text)
+				assert.Equal(t, "Привет!", messages[0].Text())
 			}
 		})
 	}
@@ -110,14 +109,10 @@ func TestReadDiscussion_AnotherEvent_Denied(t *testing.T) {
 	acceptedInv, _ := baseInv.Accept(guestID)
 
 	baseDisc1 := discussion.NewDiscussion("event-1")
-	disc1, _ := baseDisc1.Post(discussion.Message{
-		ID: "m1", AuthorID: guestID, EventID: "event-1", Text: "event 1",
-	}, access.Decision{Allow: true})
+	disc1, _ := baseDisc1.Post(discussion.NewMessage("m1", guestID, "event-1", "event 1", time.Now()), access.Decision{Allow: true})
 
 	baseDisc2 := discussion.NewDiscussion("event-2")
-	disc2, _ := baseDisc2.Post(discussion.Message{
-		ID: "m2", AuthorID: org2, EventID: "event-2", Text: "event 2 secret",
-	}, access.Decision{Allow: true})
+	disc2, _ := baseDisc2.Post(discussion.NewMessage("m2", org2, "event-2", "event 2 secret", time.Now()), access.Decision{Allow: true})
 
 	repoInv := &services.MockInvitationRepo{
 		Items: map[domain.InvitationID]*invitation.Invitation{acceptedInv.ID(): &acceptedInv},
@@ -130,8 +125,8 @@ func TestReadDiscussion_AnotherEvent_Denied(t *testing.T) {
 	}
 	identity := &services.MockIdentity{UserID: guestID, Email: guestEmail}
 	eventQuery := &services.MockEventQuery{Refs: map[domain.EventID]access.EventRef{
-		"event-1": {ID: "event-1", OrganizerID: org1, Status: access.StatusActive},
-		"event-2": {ID: "event-2", OrganizerID: org2, Status: access.StatusActive},
+		"event-1": {ID: "event-1", OrganizerID: org1, State: access.EventActive},
+		"event-2": {ID: "event-2", OrganizerID: org2, State: access.EventActive},
 	}}
 	policy := access.NewGuestAccessPolicy()
 

@@ -1,6 +1,7 @@
 package services
 
 import (
+	"L7/contracts"
 	"L7/domain"
 	"L7/domain/access"
 	"L7/domain/discussion"
@@ -68,7 +69,7 @@ func (m *MockIdentity) CurrentUser() (domain.UserID, string) {
 	return m.UserID, m.Email
 }
 
-func (m *MockIdentity) SetCurrUser(id domain.UserID, email string) {
+func (m *MockIdentity) SetCurrentUser(id domain.UserID, email string) {
 	m.UserID = id
 	m.Email = email
 }
@@ -80,7 +81,7 @@ type MockEventQuery struct {
 func (m *MockEventQuery) GetEventRef(eventID domain.EventID) (access.EventRef, error) {
 	ref, ok := m.Refs[eventID]
 	if !ok {
-		return access.EventRef{}, ErrEventNotFound
+		return access.EventRef{}, contracts.ErrEventNotFound
 	}
 	return ref, nil
 }

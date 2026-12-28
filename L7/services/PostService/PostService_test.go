@@ -17,7 +17,7 @@ func TestPostMessageService(t *testing.T) {
 	guestEmail := "guest@example.com"
 	organizerID := domain.UserID("org-1")
 
-	activeEvent := access.EventRef{ID: "event-1", OrganizerID: organizerID, Status: access.StatusActive}
+	activeEvent := access.EventRef{ID: "event-1", OrganizerID: organizerID, State: access.EventActive}
 
 	tests := []struct {
 		name          string
@@ -94,7 +94,7 @@ func TestPostMessageService(t *testing.T) {
 				require.NotNil(t, disc)
 				messages, _ := disc.Read(access.Decision{Allow: true})
 				assert.Len(t, messages, 1)
-				assert.Equal(t, "Привет!", messages[0].Text)
+				assert.Equal(t, "Привет!", messages[0].Text())
 			}
 		})
 	}

@@ -1,6 +1,7 @@
 package stub
 
 import (
+	"L7/contracts"
 	"L7/domain"
 	"L7/domain/access"
 )
@@ -20,7 +21,7 @@ func (q *EventQuery) AddEvent(ref access.EventRef) {
 func (q *EventQuery) GetEventRef(eventID domain.EventID) (access.EventRef, error) {
 	ref, ok := q.events[eventID]
 	if !ok {
-		return access.EventRef{}, ErrEventNotFound
+		return access.EventRef{}, contracts.ErrEventNotFound
 	}
 	return ref, nil
 }
